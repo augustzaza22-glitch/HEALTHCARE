@@ -1,1553 +1,704 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ค้นหาวัสดุ — ใช้ในตู้อะไรได้บ้าง</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>บันทึกความดันโลหิต</title>
+<meta name="claude:search" content="แอปบันทึกและติดตามความดันโลหิตรายวัน กรอกค่าตัวบน ตัวล่าง ชีพจร พร้อมวันที่ ช่วงเวลา และหมายเหตุ มีแดชบอร์ดสรุปค่าเฉลี่ย กราฟแนวโน้ม สัดส่วนแต่ละระดับ และตารางเกณฑ์ความดันตามแนวทางสมาคมความดันโลหิตสูงแห่งประเทศไทยและ AHA/ACC ดาวน์โหลด CSV ได้ คล้ายสมุดบันทึกสุขภาพ blood pressure log">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#E8EBEB;--surface:#fff;--ink:#16222C;--ink-soft:#586773;--steel:#1B3446;--steel-2:#12232F;--line:#CDD4D7;--volt:#F2C200;--ok:#17704A;--ok-bg:#E1F2E9;--warn:#8F5A10;--warn-bg:#FBEEDD;--danger:#A93226;--danger-bg:#FBE7E4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex Sans Thai',sans-serif;padding-bottom:60px;-webkit-font-smoothing:antialiased}
-button,input,select{font-family:inherit}
-:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
-.mono,.sugg-code,.mcode2,.cd,.cc-code{font-family:'IBM Plex Mono',monospace}
-.topbar{background:var(--steel-2);color:#fff;padding:14px 20px;border-bottom:5px solid var(--volt)}
-.topbar-inner,.tabbar,main{max-width:1040px;margin:0 auto}
-.topbar-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.topbar h1{font-size:20px;margin:0}.topbar .sub{font-size:12.5px;color:#AFC0CB}
-.userchip{display:flex;gap:8px;align-items:center}
-.userchip .who,.userchip button{font-size:12px;color:#E3ECF1;background:none;border:1px solid #466072;border-radius:6px;padding:5px 10px;white-space:nowrap}
-.userchip .who{max-width:150px;overflow:hidden;text-overflow:ellipsis}.userchip .who.admin{background:var(--volt);border-color:var(--volt);color:var(--ink);font-weight:700}
-.userchip button{cursor:pointer}
-.tabbar{display:flex;gap:4px;padding:12px 18px 0;border-bottom:2px solid var(--line)}
-.tabbtn{border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;color:var(--ink-soft);font-weight:600;font-size:15px;padding:10px 16px;cursor:pointer}
-.tabbtn.active{color:var(--ink);border-bottom-color:var(--steel)}
-main{padding:0 18px}.tabpanel{display:none}.tabpanel.active{display:block}
-.plate{margin-top:22px;background:var(--steel);color:#fff;border-radius:12px;padding:22px}
-.plate-label{font-size:18px;font-weight:600;margin-bottom:10px}
-.search-row{position:relative}.scan-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--ink-soft);pointer-events:none}
-#searchInput,#homeSearch{width:100%;padding:15px 48px 15px 16px;font-size:18px;border:2px solid #fff;border-radius:8px;background:#fff;color:var(--ink)}
-.hint{font-size:12.5px;color:#BECDD7;margin-top:8px}
-#suggestions{display:none;margin-top:8px;background:#fff;color:var(--ink);border-radius:8px;overflow:hidden}#suggestions.show{display:block}
-.sugg-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
-.sugg-item:hover,.sugg-item.active{background:#FFF4C2}
-.sugg-name{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.sugg-code{font-size:12px;color:var(--ink-soft)}
-.quick{margin-top:20px}.quick-title,.home-title{font-size:15px;font-weight:700;margin-bottom:10px}
-.chips,.spec-meta,.cab-actions,.ptools,.crop-actions{display:flex;flex-wrap:wrap;gap:8px}.spec-meta,.ptools,.crop-actions{margin-top:12px}
-.quick .chip{font:600 13px 'IBM Plex Mono',monospace;padding:9px 13px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
-.quick .chip.on{background:var(--steel);border-color:var(--steel);color:#fff}
-#result{display:none;margin-top:20px}#result.show{display:block}
-.spec,.stat,.form-panel,.list-wrap,.cab-result-list{background:var(--surface);border:1px solid var(--line);border-radius:10px}
-.spec{padding:18px}.spec-title{font-size:19px;font-weight:700;line-height:1.4}.spec-name{font-size:13px;color:var(--ink-soft);margin-top:4px}
-.badge,.mlist .chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:5px;background:#EDF0F1;color:var(--ink-soft)}
-.usage-head,.listbar-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 10px}
-.usage-head h2{font-size:16px;margin:0}.count{margin-right:10px;color:var(--ink-soft);font-size:13px}
-.utable{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
-.utable th,.utable td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}.utable th{font-size:12px;color:var(--ink-soft)}.utable .uactions{text-align:right}
-.empty-note{text-align:center;color:var(--ink-soft);padding:24px 10px}
-.home-search{margin-top:22px}
-.home-stats{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:14px}
-.home-stats .stat{background:none;border:0;display:flex;align-items:baseline;gap:7px}
-.stat .n{font:600 22px 'IBM Plex Mono',monospace}.stat .l{font-size:13px;color:var(--ink-soft)}
-/* cabinet doors: nameplate on top, handle on the right */
-.cab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.cab-wrap{display:flex;min-width:0}
-.cab-card{position:relative;width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;cursor:pointer;color:var(--ink);background:#F7F8F8;border:2px solid #AEB8BD;border-radius:6px;padding:14px 30px 14px 14px;box-shadow:inset 0 0 0 4px #fff;transition:border-color .12s}
-.cab-card::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:38px;margin-top:-19px;border-radius:3px;background:var(--steel)}
-.cab-card:hover{border-color:var(--steel)}
-.cc-code{background:var(--steel-2);color:#fff;font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:3px;word-break:break-all}
-.cc-name{font-size:14px;font-weight:600;margin:10px 0;flex:1}.cc-count{font-size:12.5px;color:var(--ok);font-weight:600}.cc-count.none{color:var(--ink-soft)}
-.cabphoto{display:block;width:100%;height:150px;object-fit:contain;background:#fff;margin:0 0 10px}
-.listbar{display:flex;flex-wrap:wrap;gap:8px}.listbar input{flex:1;min-width:200px}
-.listbar input,.listbar select,.form-field input,.form-field select,.lg-pane input,#pasteBox{padding:10px 12px;font-size:16px;border:1px solid #AEB8BD;border-radius:7px;background:#fff;color:var(--ink)}
-.list-summary{font-size:13px;color:var(--ink-soft);margin:12px 2px}.list-wrap,.cab-result-list{overflow:hidden}
-.mlist .mrow,.cab-result-list button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);text-align:left;cursor:pointer}
-.mlist .mrow:hover,.cab-result-list button:hover{background:#FFF9DD}
-.mmain,.cab-result-list .nm{flex:1;min-width:0;overflow-wrap:anywhere}.mmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:5px}
-.mcode2,.cd{font-size:12px;color:var(--ink-soft)}.mlist .chip.use{background:var(--ok-bg);color:var(--ok)}.mactions2{display:flex;gap:6px}.cab-result-list{margin-top:12px}
-.mphoto{width:52px;height:52px;flex:none;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff}
-.mphoto.big{display:block;width:100%;max-width:340px;height:240px;margin-top:12px}
-.btn{font-size:13px;font-weight:600;padding:9px 14px;border:1px solid #AEB8BD;border-radius:7px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}.btn:hover{border-color:var(--steel)}
-.btn.small{padding:6px 11px;font-size:12.5px}.btn.primary,.btn.add{background:var(--steel);border-color:var(--steel);color:#fff}.btn.danger-outline{color:var(--danger);border-color:#DDB1AA}
-.form-panel{display:none;padding:16px;margin:12px 0}.form-panel.show{display:block}.form-panel h3{margin:0 0 12px;font-size:15px}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.form-grid .full{grid-column:1/-1}
-.form-field label,.lg-pane label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin:8px 0 5px}.form-field input,.form-field select,.lg-pane input{width:100%}
-.form-actions,.confirm-actions{display:flex;gap:8px;margin-top:14px}.confirm-actions{justify-content:flex-end}
-.form-error,.lg-err{color:var(--danger);font-size:13px;min-height:18px;margin-top:8px}.lg-err,.lg-note{text-align:center}
-.cabgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:220px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:7px}
-.form-field .cabgrid label{display:flex;gap:8px;align-items:center;margin:0}.form-field .cabgrid input{width:auto}
-.footer-note{text-align:center;font-size:12px;color:var(--ink-soft);margin-top:32px}
-.confirm-overlay,#pwModal,#cropModal,#pasteModal{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:16px;background:rgba(18,35,47,.82);z-index:1000}
-#cropModal{z-index:1050}#pasteModal{z-index:1040}.confirm-overlay.show,#pwModal.show,#cropModal.show,#pasteModal.show,#loginGate.show{display:flex}
-.confirm-box,.crop-panel{background:#fff;border-radius:10px;padding:18px;max-width:420px}.confirm-box{width:100%}.confirm-msg{white-space:pre-line}
-.crop-panel{max-width:100%;text-align:center}#pasteModal .crop-panel{width:100%;max-width:360px}#pasteBox{width:100%;margin-top:10px;padding:28px 10px;border:2px dashed var(--steel)}
-#cropStage{position:relative;display:inline-block;overflow:hidden;line-height:0;touch-action:none;user-select:none}#cropCanvas{display:block}
-#cropBox{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}#cropBox i{position:absolute;width:24px;height:24px;margin:-12px;background:var(--volt);border:2px solid #fff;border-radius:50%}
-body.locked main,body.locked .tabbar{display:none}
-body.readonly .edit-only,body.readonly .uactions,body.readonly .form-panel,body.readonly .mactions2,body.readonly .ptools{display:none!important}
-#loginGate{display:none;position:fixed;inset:0;z-index:999;overflow:auto;align-items:center;justify-content:center;padding:20px;background:var(--steel-2)}
-.lg-card{width:100%;max-width:400px;background:#fff;border-radius:10px;padding:24px;border-top:8px solid var(--volt)}
-.lg-brand{text-align:center}.lg-brand h1{margin:0;font-size:24px}.lg-brand p{margin:0 0 16px;color:var(--ink-soft);font-size:13.5px}
-.lg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EDF0F1;padding:4px;border-radius:8px}
-.lg-tab{border:0;background:none;padding:10px;border-radius:6px;font-weight:600;cursor:pointer;color:var(--ink-soft)}.lg-tab.active{background:#fff;color:var(--ink)}
-.lg-pane{display:none}.lg-pane.active{display:block}.lg-pw{position:relative}.lg-pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:var(--ink-soft)}
-.lg-go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:7px;background:var(--steel);color:#fff;font-size:15px;font-weight:600;cursor:pointer}.lg-note{font-size:12.5px;color:var(--ink-soft);margin-top:10px}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--steel-2);color:#fff;padding:10px 18px;border-radius:8px;z-index:1100;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
-@media(max-width:600px){
-body{padding-bottom:90px}
-.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#fff;border-top:1px solid var(--line);border-bottom:0;padding:0 6px env(safe-area-inset-bottom,0px)}
-.tabbtn{flex:1;font-size:13px;padding:13px 4px;margin:0;border-bottom:0;border-top:4px solid transparent}.tabbtn.active{border-top-color:var(--volt)}
-.cab-grid{grid-template-columns:1fr 1fr;gap:10px}.cab-card{padding:10px 24px 10px 10px}.cab-card::after{right:8px}
-.mlist .mrow{flex-wrap:wrap}.mactions2{width:100%;justify-content:flex-end}
-}
-#bsod{display:none;position:fixed;inset:0;z-index:2000;overflow:auto;background:#004092;color:#fff;cursor:pointer;padding:max(24px,8vh) 6vw;font:clamp(12px,1.5vw,26px)/1.45 'Lucida Console',Consolas,monospace}
-#bsod.show{display:block}#bsod p{margin:0 0 1.4em;max-width:78ch}#bsod .back{font-family:'IBM Plex Sans Thai',sans-serif;opacity:.7;font-size:13px}
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5f6b7a;--line:#e4e8ee;--soft:#f0f2f6;
+--s1:#257de0;--s2:#f47230;--s3:#00a888;
+--c-0:#18a058;--c-1:#86b817;--c-2:#f2a600;--c-3:#f47230;--c-4:#e0393e;--c-5:#9b1c31;--c-low:#257de0;
+--crit:#d62839}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b212a;--ink:#e8ecf2;--mute:#9aa6b6;--line:#2b3340;--soft:#232b36;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;
+--c-0:#2fc27a;--c-1:#a3d03a;--c-2:#f2b52a;--c-3:#f58a4c;--c-4:#f0646a;--c-5:#d4476a;--c-low:#5aa0f0;--crit:#f0646a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sarabun',system-ui,sans-serif;font-size:16px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="locked">
-
-<div id="loginGate" class="show">
-  <div class="lg-card">
-    <div class="lg-brand"><h1>ค้นหาวัสดุ</h1><p>วัสดุรหัสนี้ใช้ในตู้อะไรได้บ้าง</p></div>
-    <div class="lg-tabs">
-      <button class="lg-tab active" data-p="guest" onclick="lgTab('guest')">พนักงาน</button>
-      <button class="lg-tab" data-p="admin" onclick="lgTab('admin')">ผู้ดูแล</button>
-    </div>
-    <div class="lg-pane active" id="lg-guest">
-      <label for="lg-gname">ชื่อ / รหัสพนักงาน (ไม่บังคับ)</label>
-      <input id="lg-gname" type="text" maxlength="40" placeholder="เช่น สมชาย หรือ EM-0123" autocomplete="off">
-      <button class="lg-go" onclick="loginGuest()">เข้าดูและค้นหาวัสดุ</button>
-      <div class="lg-note">โหมดพนักงาน: ดูและค้นหาได้อย่างเดียว ไม่สามารถเพิ่ม แก้ไข หรือลบข้อมูล</div>
-    </div>
-    <div class="lg-pane" id="lg-admin">
-      <label for="lg-user">อีเมล</label>
-      <input id="lg-user" type="email" autocomplete="username" placeholder="admin@example.com">
-      <label for="lg-pass">รหัสผ่าน</label>
-      <div class="lg-pw"><input id="lg-pass" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" onclick="togglePw('lg-pass',this)" aria-label="แสดง/ซ่อนรหัสผ่าน">ดู</button></div>
-      <button class="lg-go" id="lg-admin-go" onclick="loginAdmin()">เข้าสู่ระบบ Admin</button>
-      <div class="lg-note">Admin มีสิทธิ์เพิ่ม แก้ไข และลบข้อมูลทั้งหมด</div>
-    </div>
-    <div class="lg-err" id="lg-err"></div>
-  </div>
+<body>
+<style>
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:26px;margin:0}
+.sub{color:var(--mute);font-size:14px}
+.badge{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);background:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 12px}
+.card h3{font-size:14px;margin:18px 0 8px;color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline;flex:none}
+</style>
+<div class="wrap">
+<header>
+  <div><h1>🩺 บันทึกความดันโลหิต</h1><div class="sub">จดค่าวัดแต่ละวัน พร้อมช่วงเวลาและหมายเหตุ</div></div>
+  <span class="badge" id="mode">กำลังโหลด…</span>
+</header>
+<style>
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:16px}
+.tabs button{flex:1;font:inherit;font-weight:600;font-size:15px;border:0;background:none;color:var(--mute);padding:10px;border-radius:10px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+</style>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" data-t="record" aria-selected="true">📝 บันทึกข้อมูล</button>
+  <button type="button" role="tab" data-t="dashboard" aria-selected="false">📊 แดชบอร์ด</button>
 </div>
 
-<div id="bsod" role="dialog" aria-label="หน้าจอฟ้าจำลอง" tabindex="-1">
-<p>A problem has been detected and windows has been shut down to prevent damage to your computer.</p>
-<p>The problem seems to be caused by the following file: SPCMDCON.SYS<br>PAGE_FAULT_IN_NONPAGED_AREA</p>
-<p>If this is the first time you've seen this stop error screen, restart your computer. If this screen appears again, follow these steps:</p>
-<p>Check to make sure any new hardware or software is properly installed. If this is a new installation, ask your hardware or software manufacturer for any windows updates you might need.</p>
-<p>If problems continue, disable or remove any newly installed hardware or software. Disable BIOS memory options such as caching or shadowing. If you need to use Safe Mode to remove or disable components, restart your computer, press F8 to select Advanced startup options, and then select Safe Mode.</p>
-<p>Technical information:</p>
-<p>*** STOP: 0x00000050 (0XFD3094C2, 0x00000001, 0xFBFE7617, 0x00000000)</p>
-<p class="back">หน้าจอจำลอง คอมพิวเตอร์ไม่ได้เสีย แตะหรือกดปุ่มใดก็ได้เพื่อเข้าใช้งาน</p>
+<style>
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:500}
+.f input,.f select,.f textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--s1);outline-offset:1px}
+.big input{font-size:26px;font-weight:700;text-align:center;padding:12px 6px}
+.big .u{display:block;text-align:center;font-size:12px;color:var(--mute);margin-top:3px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.note{margin-top:12px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:var(--s1);color:#fff;width:100%;margin-top:14px;font-size:16px}
+.btn:hover{filter:brightness(1.08)}
+.err{color:var(--crit);font-size:14px;margin-top:8px;min-height:20px}
+@media(max-width:520px){.row{grid-template-columns:1fr 1fr}.row .f:last-child{grid-column:span 2}}
+</style>
+<div id="tab-record">
+<form class="card" id="form" autocomplete="off">
+  <h2>เพิ่มบันทึกใหม่</h2>
+  <div class="vals big">
+    <div class="f"><label for="sys"><i class="dot" style="background:var(--s1)"></i>ตัวบน (SYS)</label><input id="sys" type="number" inputmode="decimal" step="any" placeholder="120"><span class="u">mmHg</span></div>
+    <div class="f"><label for="dia"><i class="dot" style="background:var(--s2)"></i>ตัวล่าง (DIA)</label><input id="dia" type="number" inputmode="decimal" step="any" placeholder="80"><span class="u">mmHg</span></div>
+    <div class="f"><label for="pul"><i class="dot" style="background:var(--s3)"></i>ชีพจร (PULSE)</label><input id="pul" type="number" inputmode="decimal" step="any" placeholder="72"><span class="u">ครั้ง/นาที</span></div>
+  </div>
+  <div class="row">
+    <div class="f"><label for="date">วันที่</label><input id="date" type="date"></div>
+    <div class="f"><label for="time">เวลา</label><input id="time" type="time"></div>
+    <div class="f"><label for="period">ช่วงวัน</label>
+      <select id="period"><option>เช้า</option><option>กลางวัน</option><option>เย็น</option><option>กลางคืน</option></select></div>
+  </div>
+  <div class="f note"><label for="memo">หมายเหตุ (ไม่บังคับ)</label><textarea id="memo" rows="2" placeholder="เช่น หลังกินยา, นอนไม่พอ, วัดหลังออกกำลังกาย"></textarea></div>
+  <div class="err" id="err" role="alert"></div>
+  <button class="btn" type="submit">บันทึก</button>
+</form>
+<style>
+.head2{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.head2 h2{margin:0}
+.lnk{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer}
+.day{margin-top:14px}
+.dh{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;border-left:5px solid var(--c-0)}
+.when{font-size:13px;color:var(--mute);text-align:center;min-width:58px}
+.when b{display:block;color:var(--ink);font-size:15px}
+.nums{font-size:22px;font-weight:700}
+.nums .s{color:var(--s1)}.nums .d{color:var(--s2)}
+.nums small{font-size:13px;font-weight:500;color:var(--mute);margin-left:10px}
+.nums .chip{font-size:12px;margin-left:8px;vertical-align:middle;padding:0 9px 0 7px}
+.m{font-size:14px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.del{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px;padding:6px;border-radius:8px}
+.del:hover{color:var(--crit);background:var(--bg)}
+.empty{text-align:center;color:var(--mute);padding:24px 0}
+.disc{font-size:12px;color:var(--mute);margin-top:14px}
+</style>
+<section class="card">
+  <div class="head2"><h2>ประวัติการวัด</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="sub" id="xmsg2" role="status"></span><button class="lnk" id="xl2" type="button">⬇ Excel</button><button class="lnk" id="csv" type="button">CSV</button></div></div>
+  <div id="list"></div>
+  <p class="disc">หน้านี้ช่วยบันทึกและจัดระดับตามเกณฑ์เพื่อประกอบการติดตามเท่านั้น ไม่ใช่การวินิจฉัยโรค การวินิจฉัยและการรักษาต้องให้แพทย์ประเมินจากการวัดซ้ำหลายครั้ง</p>
+</section>
+</div>
+<div id="tab-dash" hidden>
+
+<style>
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pills{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.pills button{font:inherit;font-size:14px;border:0;background:none;color:var(--mute);padding:5px 14px;border-radius:8px;cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.gsel{font:inherit;font-size:14px;color:var(--ink);background:var(--soft);border:0;border-radius:10px;padding:7px 10px;max-width:100%}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--soft);border-left:6px solid var(--c-0)}
+.hero .bpn{font-size:44px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
+.hero .bpn small{font-size:16px;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:6px}
+.hero .lbl{font-size:13px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;font-size:14px;font-weight:600;padding:3px 12px 3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.alert{margin-top:10px;padding:10px 14px;border-radius:10px;border-left:5px solid var(--crit);background:var(--soft);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.kpi{background:var(--soft);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:22px;line-height:1.2}
+.kpi span{font-size:12px;color:var(--mute)}
+.kpi .chip{margin-top:6px;font-size:12px;padding:1px 9px 1px 7px}
+.chartbox{position:relative;margin-top:6px}
+.chartbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.tip{position:absolute;top:4px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.18);min-width:150px;max-width:230px;z-index:2;transform:translateX(-50%)}
+.tip[hidden]{display:none}
+.tip .th{font-weight:600;margin-bottom:3px}
+.tip .tr{display:flex;justify-content:space-between;gap:12px}
+.tip .tm{color:var(--mute);margin-top:3px;overflow-wrap:anywhere}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:4px;flex-wrap:wrap}
+.dist{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden}
+.dist i{display:block;min-width:4px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px;margin-top:10px;font-size:14px}
+.dl div{display:flex;align-items:center}.dl b{margin-left:auto;padding-left:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.emp{color:var(--mute);text-align:center;padding:18px 0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.hero .bpn{font-size:38px}}
+</style>
+<section class="card" id="dash">
+  <h2>แดชบอร์ด</h2>
+  <div class="filters">
+    <div class="pills" role="group" aria-label="ช่วงเวลา">
+      <button type="button" data-r="7" aria-pressed="true">7 วัน</button>
+      <button type="button" data-r="30" aria-pressed="false">30 วัน</button>
+      <button type="button" data-r="all" aria-pressed="false">ทั้งหมด</button>
+    </div>
+    <select class="gsel" id="gl" aria-label="เกณฑ์ที่ใช้จัดระดับ">
+      <option value="th">เกณฑ์: สมาคมความดันโลหิตสูงแห่งประเทศไทย</option>
+      <option value="aha">เกณฑ์: AHA/ACC 2025 (สหรัฐฯ)</option>
+    </select>
+  </div>
+  <div id="dash-empty" class="emp">ยังไม่มีข้อมูลสำหรับแสดงผล — เพิ่มบันทึกแรกด้านบนได้เลย</div>
+  <div id="dash-body" hidden>
+    <div class="hero" id="hero">
+      <div><div class="lbl">ค่าล่าสุด · <span id="h-when"></span></div>
+        <div class="bpn"><span id="h-s"></span> / <span id="h-d"></span><small>mmHg · ♥ <span id="h-p"></span></small></div></div>
+      <div><span class="chip" id="h-chip"></span><div class="lbl" id="h-sub" style="margin-top:4px"></div></div>
+    </div>
+    <div class="alert" id="h-alert" hidden></div>
+
+    <div class="kpis">
+      <div class="kpi"><b id="k-s">–</b><span>ตัวบนเฉลี่ย (mmHg)</span></div>
+      <div class="kpi"><b id="k-d">–</b><span>ตัวล่างเฉลี่ย (mmHg)</span></div>
+      <div class="kpi"><b id="k-p">–</b><span>ชีพจรเฉลี่ย (ครั้ง/นาที)</span></div>
+      <div class="kpi"><b id="k-n">–</b><span id="k-nl">จำนวนครั้งที่วัด</span></div>
+    </div>
+    <div style="margin-top:8px;font-size:14px" id="k-avgcat"></div>
+
+    <h3>แนวโน้มความดันโลหิต</h3>
+    <div class="chartbox" id="bp-box"><svg viewBox="0 0 640 240" role="img" aria-label="กราฟแนวโน้มตัวบนและตัวล่าง"></svg><div class="tip" hidden></div></div>
+    <div class="legend"><span><i class="dot" style="background:var(--s1)"></i>ตัวบน (SYS)</span><span><i class="dot" style="background:var(--s2)"></i>ตัวล่าง (DIA)</span><span>เส้นประ = เกณฑ์ความดันสูง</span></div>
+
+    <h3>ชีพจร</h3>
+    <div class="chartbox" id="pl-box"><svg viewBox="0 0 640 150" role="img" aria-label="กราฟแนวโน้มชีพจร"></svg><div class="tip" hidden></div></div>
+    <div class="legend"><span><i class="dot" style="background:var(--s3)"></i>ชีพจร (ครั้ง/นาที)</span><span>แถบสีจาง = ช่วงปกติขณะพัก 60–100</span></div>
+
+    <h3>สัดส่วนแต่ละระดับ <span id="dist-n" style="font-weight:400"></span></h3>
+    <div class="dist" id="dist" role="img" aria-label="สัดส่วนจำนวนครั้งแต่ละระดับ"></div>
+    <div class="dl" id="dl"></div>
+
+    <h3>เฉลี่ยตามช่วงของวัน</h3>
+    <table><thead><tr><th>ช่วงวัน</th><th class="n">ครั้ง</th><th class="n">ตัวบน</th><th class="n">ตัวล่าง</th><th class="n">ชีพจร</th></tr></thead><tbody id="pt"></tbody></table>
+  </div>
+</section>
+
+<style>
+.ref tr.cur td{background:var(--soft);font-weight:600}
+.ref td:first-child{white-space:nowrap}
+.ref .nm{display:flex;align-items:center}
+.ref .you{font-size:12px;color:var(--mute);margin-left:8px;font-weight:600}
+.notes{font-size:13px;color:var(--mute);margin:12px 0 0;padding-left:18px}
+.notes li{margin-bottom:4px}
+.scroll{overflow-x:auto}
+</style>
+<section class="card">
+  <div class="sec-h"><h2>ตารางเกณฑ์ระดับความดันโลหิต</h2><span class="sub" id="ref-name"></span></div>
+  <div class="scroll"><table class="ref"><thead><tr><th>ระดับ</th><th>ตัวบน (SYS)</th><th>ตัวล่าง (DIA)</th></tr></thead><tbody id="ref-body"></tbody></table></div>
+  <h3>เกณฑ์อื่นที่ใช้ประกอบ</h3>
+  <div class="scroll"><table class="ref"><tbody id="ref-extra"></tbody></table></div>
+  <ul class="notes" id="ref-notes"></ul>
+</section>
+
+
+
+<style>
+.xp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.xp .wide{grid-column:span 2}
+.xmsg{font-size:14px;margin-top:10px;min-height:20px;color:var(--mute)}
+@media(max-width:520px){.xp{grid-template-columns:1fr}.xp .wide{grid-column:auto}}
+</style>
+<section class="card" id="export">
+  <h2>ส่งออกข้อมูลให้แพทย์ (Excel)</h2>
+  <p class="sub" style="margin:0 0 12px">ได้ไฟล์ .xlsx 4 ชีต: สรุป (ใช้สูตรคำนวณจากตารางบันทึก แพทย์ตรวจสอบได้), บันทึกทั้งหมด, สรุปรายวัน และตารางเกณฑ์ ข้อมูลผู้ป่วยด้านล่างไม่บังคับและใช้ใส่ในไฟล์เท่านั้น ไม่ถูกบันทึกไว้</p>
+  <div class="xp">
+    <div class="f"><label for="xname">ชื่อ-นามสกุล</label><input id="xname" type="text"></div>
+    <div class="f"><label for="xage">อายุ (ปี)</label><input id="xage" type="text" inputmode="numeric"></div>
+    <div class="f wide"><label for="xmeds">โรคประจำตัว / ยาที่ใช้อยู่</label><input id="xmeds" type="text" placeholder="เช่น ยาลดความดัน amlodipine 5 mg เช้า"></div>
+    <div class="f wide"><label for="xrange">ช่วงข้อมูลที่ส่งออก</label>
+      <select id="xrange"><option value="all">ทั้งหมด</option><option value="90">90 วันล่าสุด</option><option value="30">30 วันล่าสุด</option><option value="7">7 วันล่าสุด</option></select></div>
+  </div>
+  <button class="btn" id="xl" type="button" style="margin-top:6px">⬇ ดาวน์โหลดไฟล์ Excel</button>
+  <div class="xmsg" id="xmsg" role="status"></div>
+</section>
 </div>
 
-<div id="pwModal">
-  <div class="lg-card lg-pane active" style="display:block">
-    <h1 style="font-size:18px;margin:0 0 4px;color:var(--steel)">🔑 เปลี่ยนรหัสผ่าน Admin</h1>
-    <label for="pw-old">รหัสผ่านปัจจุบัน</label><input id="pw-old" type="password" autocomplete="current-password">
-    <label for="pw-new">รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input id="pw-new" type="password" autocomplete="new-password">
-    <label for="pw-new2">ยืนยันรหัสผ่านใหม่</label><input id="pw-new2" type="password" autocomplete="new-password">
-    <div class="lg-err" id="pw-err"></div>
-    <div style="display:flex;gap:8px;margin-top:6px"><button class="lg-go" style="margin:0" onclick="submitPw()">บันทึก</button><button class="lg-go" style="margin:0;background:#EEF1F3;color:var(--ink)" onclick="closePwModal()">ยกเลิก</button></div>
-  </div>
 </div>
 
-<div class="topbar">
-  <div class="topbar-inner">
-    <div>
-      <h1>ค้นหาวัสดุ</h1>
-      <div class="sub">วัสดุรหัสนี้ใช้ในตู้อะไรได้บ้าง</div>
-    </div>
-    <div class="userchip">
-      <span class="who" id="whoChip" style="display:none"></span>
-      <button id="pwBtn" style="display:none" onclick="openPwModal()">เปลี่ยนรหัส</button>
-      <button id="logoutBtn" style="display:none" onclick="logout()">ออกจากระบบ</button>
-    </div>
-  </div>
-</div>
-
-<div class="tabbar">
-  <button class="tabbtn active" data-tab="home" onclick="showTab('home',this)">ตู้ทั้งหมด</button>
-  <button class="tabbtn" data-tab="search" onclick="showTab('search',this)">ค้นหา</button>
-  <button class="tabbtn" data-tab="list" onclick="showTab('list',this)">รายการวัสดุ</button>
-</div>
-
-<main>
-  <div id="tab-home" class="tabpanel active">
-    <div class="plate home-search"><div class="plate-label">วัสดุนี้ใช้ในตู้ไหน</div><input id="homeSearch" type="text" placeholder="พิมพ์รหัส หรือชื่อวัสดุ" autocomplete="off" aria-label="ค้นหาวัสดุ"></div>
-    <div class="home-stats" id="homeStats"></div>
-    <div class="listbar-top" style="margin-top:24px">
-      <div class="quick-title" style="margin:0">กดที่ตู้เพื่อดูวัสดุที่ใช้</div>
-      <button class="btn add edit-only" onclick="openCabForm()">เพิ่มตู้ใหม่</button>
-    </div>
-    <div class="form-panel" id="cabForm">
-      <h3>เพิ่มตู้ใหม่</h3>
-      <div class="form-grid">
-        <div class="form-field">
-          <label>รหัสรุ่นตู้</label>
-          <input type="text" id="cf-code" placeholder="เช่น MDB-IN2">
-        </div>
-        <div class="form-field">
-          <label>ชื่อ / ประเภทตู้</label>
-          <input type="text" id="cf-name" placeholder="เช่น ตู้ MDB ภายในอาคาร รุ่นใหม่">
-        </div>
-      </div>
-      <div class="form-error" id="cf-error"></div>
-      <div class="form-actions">
-        <button class="btn add" onclick="submitCabForm()">บันทึก</button>
-        <button class="btn" onclick="closeCabForm()">ยกเลิก</button>
-      </div>
-    </div>
-    <div style="height:12px"></div>
-    <div class="cab-grid" id="cabGrid"></div>
-  </div>
-
-  <div id="tab-search" class="tabpanel">
-    <div class="plate">
-      <div class="plate-label">พิมพ์รหัส หรือ ชื่อวัสดุ</div>
-      <div class="search-row">
-        <input id="searchInput" type="text" placeholder="เช่น รหัสวัสดุ หรือ ชื่อวัสดุ ..." autocomplete="off" autofocus>
-        <span class="scan-icon">⌕</span>
-      </div>
-      <div id="suggestions"></div>
-      <div class="hint">พิมพ์อย่างน้อย 1 ตัวอักษร แล้วเลือกจากรายการ หรือกด Enter เพื่อเลือกรายการแรก</div>
-    </div>
-
-    <div class="quick">
-      <div class="quick-title">หรือเลือกตู้ เพื่อดูวัสดุทั้งหมดของตู้นั้น</div>
-      <div class="chips" id="searchCabChips"></div>
-    </div>
-    <div id="cabResult" style="margin-top:22px"></div>
-
-    <div id="result">
-      <div class="spec" id="specCard"></div>
-
-      <div class="usage-head">
-        <h2>ใช้ในตู้ทั้งหมด</h2>
-        <div style="display:flex;align-items:center">
-          <div class="count" id="usageCount"></div>
-          <button class="btn small add edit-only" onclick="openUsageForm()">เพิ่มตู้ที่ใช้วัสดุนี้</button>
-        </div>
-      </div>
-
-      <div class="form-panel" id="usageForm">
-        <h3>เพิ่ม/แก้ไข การใช้วัสดุนี้ในตู้</h3>
-        <input type="hidden" id="uf-id" value="">
-        <div class="form-grid">
-          <div class="form-field full">
-            <label>ชื่อตู้ (Product) — พิมพ์ชื่อตู้ใหม่ได้ถ้ายังไม่มีในระบบ</label>
-            <input type="text" id="uf-product" list="uf-product-list" placeholder="เช่น ชื่อรุ่นตู้ / Product">
-            <datalist id="uf-product-list"></datalist>
-          </div>
-          <div class="form-field full">
-            <label>ประเภทตู้</label>
-            <select id="uf-ctype"></select>
-          </div>
-        </div>
-        <div class="form-error" id="uf-error"></div>
-        <div class="form-actions">
-          <button class="btn add" onclick="submitUsageForm()">บันทึก</button>
-          <button class="btn" onclick="closeUsageForm()">ยกเลิก</button>
-        </div>
-      </div>
-
-      <div id="usageTableWrap"></div>
-    </div>
-  </div>
-
-  <div id="tab-list" class="tabpanel">
-    <div class="listbar-top">
-      <div class="quick-title" style="margin:0">รายการวัสดุไฟฟ้า</div>
-      <button class="btn add edit-only" onclick="openMaterialForm('add')">เพิ่มวัสดุใหม่</button>
-    </div>
-
-    <div class="form-panel" id="materialForm">
-      <h3 id="materialFormTitle">เพิ่มวัสดุใหม่</h3>
-      <input type="hidden" id="mf-origCode" value="">
-      <div class="form-grid">
-        <div class="form-field">
-          <label>ชื่อวัสดุ</label>
-          <input type="text" id="mf-name" placeholder="เช่น ชื่อ/รายละเอียดวัสดุ">
-        </div>
-        <div class="form-field">
-          <label>รหัสวัสดุ</label>
-          <input type="text" id="mf-code" placeholder="เช่น MAT-001">
-        </div>
-        <div class="form-field full">
-          <label>ใช้กับตู้ (เลือกอย่างน้อย 1 แบบ)</label>
-          <div class="cabgrid" id="mf-cabs"></div>
-          <div class="cab-actions">
-            <button type="button" class="btn small" onclick="mfSelectAll(true)">เลือกทั้งหมด</button>
-            <button type="button" class="btn small" onclick="mfSelectAll(false)">ล้างที่เลือก</button>
-          </div>
-        </div>
-      </div>
-      <div class="form-error" id="mf-error"></div>
-      <div class="form-actions">
-        <button class="btn add" onclick="submitMaterialForm()">บันทึก</button>
-        <button class="btn" onclick="closeMaterialForm()">ยกเลิก</button>
-      </div>
-    </div>
-
-    <div class="listbar">
-      <input type="text" id="listSearch" placeholder="ค้นหารหัสหรือชื่อวัสดุ...">
-      <select id="listCabinetFilter"><option value="">ทุกประเภทตู้</option></select>
-      <select id="listSortSel">
-        <option value="">เรียงตามเดิม</option>
-        <option value="name|1">เรียงตามชื่อ</option>
-        <option value="code|1">เรียงตามรหัส</option>
-        <option value="count|-1">ใช้ในหลายตู้ก่อน</option>
-      </select>
-      <button type="button" class="btn primary" onclick="exportList()">ส่งออก Excel</button>
-    </div>
-    <div class="list-summary" id="listSummary"></div>
-    <div class="list-wrap">
-      <div class="mlist" id="listBody"></div>
-    </div>
-  </div>
-
-  <div class="footer-note">
-    ข้อมูลจากไฟล์สรุปวัสดุไฟฟ้าและประเภทตู้
-  </div>
-</main>
-
-<div class="confirm-overlay" id="confirmOverlay">
-  <div class="confirm-box">
-    <div class="confirm-msg" id="confirmMsg"></div>
-    <div class="confirm-actions">
-      <button class="btn" id="confirmCancelBtn">ยกเลิก</button>
-      <button class="btn danger-outline" id="confirmOkBtn">ยืนยัน</button>
-    </div>
-  </div>
-</div>
-
-<div id="pasteModal"><div class="crop-panel">
-  <div style="font-size:14px">คัดลอกรูปจากเน็ต (คลิกขวา → คัดลอกรูปภาพ)<br>แล้วกด <b>Ctrl+V</b> ที่นี่</div>
-  <input id="pasteBox" type="text" autocomplete="off" placeholder="กด Ctrl+V เพื่อวางรูป">
-  <div class="crop-actions"><button type="button" class="btn small" onclick="closePaste()">ยกเลิก</button></div>
-</div></div>
-
-<div id="cropModal"><div class="crop-panel">
-  <div style="font-size:13px;margin-bottom:8px">ลากกรอบเพื่อย้าย หรือลากจุดเพื่อปรับขนาดได้อิสระ</div>
-  <div id="cropStage"><canvas id="cropCanvas"></canvas><div id="cropBox"></div></div>
-  <div class="crop-actions">
-    <button type="button" class="btn small" onclick="rotateCrop()">⟳ หมุน</button>
-    <button type="button" class="btn small" onclick="resetCrop()">เต็มภาพ</button>
-    <button type="button" class="btn small" onclick="closeCrop()">ยกเลิก</button>
-    <button type="button" class="btn small add" onclick="saveCrop()">บันทึกรูป</button>
-  </div>
-</div></div>
 <script>
-const SEED = {"materials": [{"code": "22CBL1010015NNER", "name": "หางปลาเข็มไม่มีฉนวน สาย 1.5 sq.mm  ELPRESS (B1.5-10ET)", "unit": "ea"}, {"code": "22CBL1010015NNZN", "name": "หางปลาเข็มไม่มีฉนวน สาย 1.5 sq.mm. ZUNIC (BL1-10NB)", "unit": "ea"}, {"code": "22CBL1010025NNER", "name": "หางปลาเข็มไม่มีฉนวน สาย 2.5 sq.mm  ELPRESS (B2.5-10ET)", "unit": "ea"}, {"code": "22CBL1030015BKTU", "name": "หางปลา Cord-End Twin Sleeves สาย 1.5 sq.mm. สีดำ(CE1.5-8x2)", "unit": "ea"}, {"code": "22CBL1060025NNWR210", "name": "หางปลากลมไม่มีฉนวน สาย 2.5 sq.mm WIRING (R2-10)", "unit": "ea"}, {"code": "22CBL1070015REKBFLP", "name": "หางปลาเสียบแบน B มีฉนวน สาย 1.5 sq.mm. สีแดง KABLE (RF250FLP)", "unit": "ea"}, {"code": "22CBL1090025BLNN", "name": "หางปลาแฉกมีฉนวน สาย 2.5 sq.mm. BLUE (YF2-3)", "unit": "ea"}, {"code": "22CBL1100015NNWR103", "name": "หางปลาแฉกไม่มีฉนวน สาย 1.5 sq.mm WIRING (Y1.25-3)", "unit": "ea"}, {"code": "22CBL1100025NNWR203", "name": "หางปลาแฉกไม่มีฉนวน สาย 2.5 sq.mm WIRING (Y2-3)", "unit": "ea"}, {"code": "22CBL1140012REWR", "name": "สลิปมีฉนวนขนาด 1.5 sq.mm สีแดง WIRING (BF1.25)", "unit": "ea"}, {"code": "22INS0100250100BK", "name": "เคเบิ้ลไทร์ W2.5 x L100 mm. สีดำ (4นิ้ว)", "unit": "ea"}, {"code": "22INS0100360150BK", "name": "เคเบิ้ลไทร์ W3.6 x L150 mm. สีดำ (6นิ้ว)", "unit": "ea"}, {"code": "22INS0100480250BK", "name": "เคเบิ้ลไทร์ W4.8 x L250 mm. สีดำ (10 นิ้ว)", "unit": "ea"}, {"code": "22INS0300130012BK", "name": "ไส้ไก่ W13.5 x Dia 12-75 mm. สีดำ (SWB-16)", "unit": "m"}, {"code": "22INS0406000040GYUC", "name": "วายดักส์ H60 x W40 mm. สีเทา ชนิดโปร่ง UPC (UWD6040)", "unit": "m"}, {"code": "22INS07003000BSGY", "name": "BUSBAR HOLDER INSULATORS H-30", "unit": "ea"}, {"code": "22KEY02L0009", "name": "ด้ามไขกุญแจกลม โลโก้อาซีฟา (ชุบนิเกิ้ล)", "unit": "ea"}, {"code": "22NAM713PL22", "name": "เนมเพลทสำเร็จรูปแบบกัดหลังรู 22 มิล (Lamp, PB, AOM)", "unit": "ea"}, {"code": "22SCW034WZM04060NBT", "name": "สกรูแฉกหัวนูนเกลียวตลอดผ่าปลาย ขนาดM4X6mm.(6T+BT)", "unit": "ea"}, {"code": "22STKC005", "name": "สติกเกอร์อลูมิเนียม ASEFA ขนาด 3.5x3CM", "unit": "ea"}, {"code": "22TER010400BKKGTX", "name": "เทอร์มินอล ขนาด 40 A สีดำ KASUGA (TX20)", "unit": "ea"}, {"code": "22TER011010GRPN", "name": "TERMINAL BLOCKS 101A GREEN/YELLOW PHOENIX (USLKG16N) # 0443023", "unit": "ea"}, {"code": "22TER040000NNOM", "name": "รางอลูมิเนียมแบบปีกนก OMRON (1 M)", "unit": "m"}, {"code": "22TER120000GYPN35", "name": "สต๊อปเปอร์รางปีกนก Clipfix 35 3022218  PHOENIX", "unit": "ea"}, {"code": "22TER120000NNBO", "name": "สต๊อปเปอร์รางปีกนก BIG ONE", "unit": "ea"}, {"code": "22WEC0025BK", "name": "ปลอกสาย 2.5 Sqmm สีดำ (V2-2.5)", "unit": "ea"}, {"code": "22WEC0025BR", "name": "ปลอกสาย 2.5 Sqmm สีน้ำตาล(V2-2.5)", "unit": "ea"}, {"code": "22WEC0025GY", "name": "ปลอกสาย 2.5 Sqmm สีเทา (V2-2.5)", "unit": "ea"}, {"code": "22WEC0025WH", "name": "มาร์คเกอร์+ปลอกสาย 2.5 Sqmm สีขาว(V2-2.5)", "unit": "ea"}, {"code": "22WEC0035BR", "name": "มาร์คเกอร์+ปลอกสาย 3.5 Sqmm สีน้ำตาล(V3.5-4)", "unit": "ea"}, {"code": "24PAP0002", "name": "สติ๊กเกอร์เนื้อขาวมัน A4 หลังกลาสซิลสีฟ้า (Glossy)", "unit": "ea"}, {"code": "34CSX00150011000105BKTC", "name": "CABLE CS-XXXD/1C1.5BK 1.5 SQ.MM2 1000V 105C BLACK TRIANGLE", "unit": "m"}, {"code": "34CSX00150011000105BKTC [Adapter Round]", "name": "Adapter Round (แค้มป์) 10 mm.", "unit": "m"}, {"code": "34CSX00150011000105BKTC [สายกราวด์]", "name": "สายกราวด์ (Cable 1.5 sq.mm 1000V 105°C)", "unit": "m"}, {"code": "34CSX00150011000105BLTC", "name": "CABLE CS-XXXD/1C1.5BL 1.5 SQ.MM2 1000V 105C BLUE TRIANGLE", "unit": "m"}, {"code": "34CSX00150011000105RETC", "name": "CABLE CS-XXXD/1C1.5RD 1.5 SQ.MM2 1000V 105C RED TRIANGLE", "unit": "m"}, {"code": "34CSX00150011000105YLTC", "name": "CABLE CS-XXXD/1C1.5YE 1.5 SQ.MM2 1000V 105C YELLOW TRIANGLE", "unit": "m"}, {"code": "34CSX00250011000105BKTC", "name": "CABLE CS-XXXD/1C2.5BK 2.5 SQ.MM2 1000V 105C BLACK TRIANGLE", "unit": "m"}, {"code": "34TRI0008", "name": "CABLE TRI-RATED 1CX2.5SQ.MM 0.6/1kV 105C GREEN/YELLOW BCC", "unit": "m"}, {"code": "DC2501P1100AH", "name": "Terminal Blocks 24A Grey DEGSON  (DC2.5-01P-11-00AH)", "unit": "ea"}, {"code": "เบิกของตามม WA ไม่มีรหัส", "name": "เนมเพลท (ชื่อตู้, ชื่อ Load)", "unit": "ea"}], "bom": [{"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22CBL1100015NNWR103", "qty": 73.0, "unit": "ea", "id": "b1"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "DC2501P1100AH", "qty": 26.0, "unit": "ea", "id": "b2"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22CBL1010015NNZN", "qty": 26.0, "unit": "ea", "id": "b3"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "34CSX00150011000105RETC", "qty": 23.09, "unit": "m", "id": "b4"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22CBL1100025NNWR203", "qty": 22.0, "unit": "ea", "id": "b5"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "34CSX00250011000105BKTC", "qty": 9.55, "unit": "m", "id": "b6"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22TER010400BKKGTX", "qty": 8.0, "unit": "ea", "id": "b7"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22CBL1010025NNER", "qty": 8.0, "unit": "ea", "id": "b8"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22CBL1030015BKTU", "qty": 6.0, "unit": "ea", "id": "b9"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22WEC0025GY", "qty": 6.0, "unit": "ea", "id": "b10"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22WEC0025BK", "qty": 6.0, "unit": "ea", "id": "b11"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22WEC0025BR", "qty": 6.0, "unit": "ea", "id": "b12"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "34CSX00150011000105YLTC", "qty": 4.0, "unit": "m", "id": "b13"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "34CSX00150011000105BLTC", "qty": 3.0, "unit": "m", "id": "b14"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22CBL1010015NNER", "qty": 3.0, "unit": "ea", "id": "b15"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22TER120000GYPN35", "qty": 3.0, "unit": "ea", "id": "b16"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "34CSX00150011000105BKTC", "qty": 1.05, "unit": "m", "id": "b17"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22TER011010GRPN", "qty": 1.0, "unit": "ea", "id": "b18"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22TER120000NNBO", "qty": 1.0, "unit": "ea", "id": "b19"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22INS0100360150BK", "qty": 1.0, "unit": "ea", "id": "b20"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22INS0300130012BK", "qty": 1.0, "unit": "m", "id": "b21"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22INS0406000040GYUC", "qty": 0.785, "unit": "m", "id": "b22"}, {"product": "ตู้ BOX-IN", "ctype": "BOX-IN", "material": "22TER040000NNOM", "qty": 0.505, "unit": "m", "id": "b23"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22CBL1100015NNWR103", "qty": 102.0, "unit": "ea", "id": "b24"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "34CSX00150011000105RETC", "qty": 52.05, "unit": "m", "id": "b25"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22CBL1010025NNER", "qty": 40.0, "unit": "ea", "id": "b26"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "DC2501P1100AH", "qty": 18.0, "unit": "ea", "id": "b27"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22CBL1010015NNZN", "qty": 11.0, "unit": "ea", "id": "b28"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22TER010400BKKGTX", "qty": 10.0, "unit": "ea", "id": "b29"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "34CSX00250011000105BKTC", "qty": 9.75, "unit": "m", "id": "b30"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22CBL1100025NNWR203", "qty": 9.0, "unit": "ea", "id": "b31"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22WEC0025GY", "qty": 7.0, "unit": "ea", "id": "b32"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22WEC0025BK", "qty": 7.0, "unit": "ea", "id": "b33"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22WEC0025BR", "qty": 7.0, "unit": "ea", "id": "b34"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22CBL1140012REWR", "qty": 4.0, "unit": "ea", "id": "b35"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22WEC0025WH", "qty": 4.0, "unit": "ea", "id": "b36"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22TER120000GYPN35", "qty": 3.0, "unit": "ea", "id": "b37"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "34CSX00150011000105BKTC", "qty": 2.75, "unit": "m", "id": "b38"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22CBL1030015BKTU", "qty": 2.0, "unit": "ea", "id": "b39"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22INS0406000040GYUC", "qty": 1.78, "unit": "m", "id": "b40"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22TER011010GRPN", "qty": 1.0, "unit": "ea", "id": "b41"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22TER120000NNBO", "qty": 1.0, "unit": "ea", "id": "b42"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22INS0100360150BK", "qty": 1.0, "unit": "ea", "id": "b43"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22INS0300130012BK", "qty": 1.0, "unit": "m", "id": "b44"}, {"product": "ตู้ BOX-OUT", "ctype": "BOX-OUT", "material": "22TER040000NNOM", "qty": 0.807, "unit": "m", "id": "b45"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22WEC0025WH", "qty": 113.0, "unit": "ea", "id": "b46"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22CBL1010015NNZN", "qty": 52.0, "unit": "ea", "id": "b47"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "34CSX00150011000105BKTC", "qty": 38.8, "unit": "m", "id": "b48"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22SCW034WZM04060NBT", "qty": 30.0, "unit": "ea", "id": "b49"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22CBL1010015NNER", "qty": 26.0, "unit": "ea", "id": "b50"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22INS0100250100BK", "qty": 20.0, "unit": "ea", "id": "b51"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22INS0100360150BK", "qty": 20.0, "unit": "ea", "id": "b52"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "24PAP0002", "qty": 20.0, "unit": "ea", "id": "b53"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22WEC0035BR", "qty": 18.0, "unit": "ea", "id": "b54"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "34TRI0008", "qty": 15.6, "unit": "m", "id": "b55"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "34CSX00250011000105BKTC", "qty": 13.8, "unit": "m", "id": "b56"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22CBL1010025NNER", "qty": 13.0, "unit": "ea", "id": "b57"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "DC2501P1100AH", "qty": 11.0, "unit": "ea", "id": "b58"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22CBL1100015NNWR103", "qty": 11.0, "unit": "ea", "id": "b59"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22INS0100480250BK", "qty": 10.0, "unit": "ea", "id": "b60"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22CBL1070015REKBFLP", "qty": 9.0, "unit": "ea", "id": "b61"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22TER120000GYPN35", "qty": 9.0, "unit": "ea", "id": "b62"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22CBL1090025BLNN", "qty": 6.0, "unit": "ea", "id": "b63"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22CBL1100025NNWR203", "qty": 4.0, "unit": "ea", "id": "b64"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22NAM713PL22", "qty": 3.0, "unit": "ea", "id": "b65"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22INS0300130012BK", "qty": 2.5, "unit": "m", "id": "b66"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22INS0406000040GYUC", "qty": 1.8, "unit": "m", "id": "b67"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22CBL1060025NNWR210", "qty": 1.0, "unit": "ea", "id": "b68"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22KEY02L0009", "qty": 1.0, "unit": "ea", "id": "b69"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "22TER040000NNOM", "qty": 0.52, "unit": "m", "id": "b70"}, {"product": "ตู้ BS-D", "ctype": "BS-D", "material": "34CSX00150011000105BKTC [สายกราวด์]", "qty": 0.1, "unit": "m", "id": "b71"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22WEC0025WH", "qty": 113.0, "unit": "ea", "id": "b72"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22CBL1010015NNZN", "qty": 52.0, "unit": "ea", "id": "b73"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "34CSX00150011000105BKTC", "qty": 38.9, "unit": "m", "id": "b74"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22CBL1010015NNER", "qty": 26.0, "unit": "ea", "id": "b75"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22SCW034WZM04060NBT", "qty": 20.0, "unit": "ea", "id": "b76"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22INS0100250100BK", "qty": 20.0, "unit": "ea", "id": "b77"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22INS0100360150BK", "qty": 20.0, "unit": "ea", "id": "b78"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22WEC0035BR", "qty": 18.0, "unit": "ea", "id": "b79"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "34TRI0008", "qty": 15.6, "unit": "m", "id": "b80"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "34CSX00250011000105BKTC", "qty": 13.8, "unit": "m", "id": "b81"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22CBL1010025NNER", "qty": 13.0, "unit": "ea", "id": "b82"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22INS0100480250BK", "qty": 12.0, "unit": "ea", "id": "b83"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "24PAP0002", "qty": 10.0, "unit": "ea", "id": "b84"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22CBL1070015REKBFLP", "qty": 9.0, "unit": "ea", "id": "b85"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22NAM713PL22", "qty": 9.0, "unit": "ea", "id": "b86"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22CBL1100015NNWR103", "qty": 5.0, "unit": "ea", "id": "b87"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22CBL1100025NNWR203", "qty": 4.0, "unit": "ea", "id": "b88"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22TER120000NNBO", "qty": 4.0, "unit": "ea", "id": "b89"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "DC2501P1100AH", "qty": 3.0, "unit": "ea", "id": "b90"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22CBL1090025BLNN", "qty": 3.0, "unit": "ea", "id": "b91"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22TER120000GYPN35", "qty": 2.0, "unit": "ea", "id": "b92"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "เบิกของตามม WA ไม่มีรหัส", "qty": 2.0, "unit": "ea", "id": "b93"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22INS0406000040GYUC", "qty": 1.7, "unit": "m", "id": "b94"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22CBL1060025NNWR210", "qty": 1.0, "unit": "ea", "id": "b95"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22INS0300130012BK", "qty": 1.0, "unit": "m", "id": "b96"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22STKC005", "qty": 1.0, "unit": "ea", "id": "b97"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22KEY02L0009", "qty": 1.0, "unit": "ea", "id": "b98"}, {"product": "ตู้ MDB-IN", "ctype": "MDB-IN", "material": "22TER040000NNOM", "qty": 0.52, "unit": "m", "id": "b99"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22WEC0025WH", "qty": 113.0, "unit": "ea", "id": "b100"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22CBL1010015NNZN", "qty": 52.0, "unit": "ea", "id": "b101"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22SCW034WZM04060NBT", "qty": 20.0, "unit": "ea", "id": "b102"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22INS0100250100BK", "qty": 20.0, "unit": "ea", "id": "b103"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22INS0100360150BK", "qty": 20.0, "unit": "ea", "id": "b104"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22WEC0035BR", "qty": 18.0, "unit": "ea", "id": "b105"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22CBL1100015NNWR103", "qty": 15.0, "unit": "ea", "id": "b106"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "34CSX00150011000105BKTC", "qty": 13.1, "unit": "m", "id": "b107"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22INS0100480250BK", "qty": 12.0, "unit": "ea", "id": "b108"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22INS07003000BSGY", "qty": 11.0, "unit": "ea", "id": "b109"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "34TRI0008", "qty": 10.0, "unit": "m", "id": "b110"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "24PAP0002", "qty": 10.0, "unit": "ea", "id": "b111"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22CBL1070015REKBFLP", "qty": 9.0, "unit": "ea", "id": "b112"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22NAM713PL22", "qty": 9.0, "unit": "ea", "id": "b113"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "34CSX00250011000105BKTC", "qty": 8.0, "unit": "m", "id": "b114"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22CBL1100025NNWR203", "qty": 6.0, "unit": "ea", "id": "b115"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22CBL1010015NNER", "qty": 6.0, "unit": "ea", "id": "b116"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22CBL1010025NNER", "qty": 4.0, "unit": "ea", "id": "b117"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22TER120000NNBO", "qty": 4.0, "unit": "ea", "id": "b118"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "DC2501P1100AH", "qty": 3.0, "unit": "ea", "id": "b119"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22CBL1090025BLNN", "qty": 3.0, "unit": "ea", "id": "b120"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22CBL1140012REWR", "qty": 2.0, "unit": "ea", "id": "b121"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22TER120000GYPN35", "qty": 2.0, "unit": "ea", "id": "b122"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "เบิกของตามม WA ไม่มีรหัส", "qty": 2.0, "unit": "ea", "id": "b123"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22INS0406000040GYUC", "qty": 1.7, "unit": "m", "id": "b124"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22CBL1060025NNWR210", "qty": 1.0, "unit": "ea", "id": "b125"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22INS0300130012BK", "qty": 1.0, "unit": "m", "id": "b126"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22STKC005", "qty": 1.0, "unit": "ea", "id": "b127"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22KEY02L0009", "qty": 1.0, "unit": "ea", "id": "b128"}, {"product": "ตู้ PNL-IN-800x1800", "ctype": "PNL-IN-800x1800", "material": "22TER040000NNOM", "qty": 0.52, "unit": "m", "id": "b129"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22WEC0025WH", "qty": 113.0, "unit": "ea", "id": "b130"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22CBL1010015NNZN", "qty": 52.0, "unit": "ea", "id": "b131"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22SCW034WZM04060NBT", "qty": 20.0, "unit": "ea", "id": "b132"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22INS0100250100BK", "qty": 20.0, "unit": "ea", "id": "b133"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22INS0100360150BK", "qty": 20.0, "unit": "ea", "id": "b134"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22WEC0035BR", "qty": 18.0, "unit": "ea", "id": "b135"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22CBL1100015NNWR103", "qty": 15.0, "unit": "ea", "id": "b136"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22INS07003000BSGY", "qty": 14.0, "unit": "ea", "id": "b137"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "34CSX00150011000105BKTC", "qty": 13.0, "unit": "m", "id": "b138"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22CBL1010025NNER", "qty": 13.0, "unit": "ea", "id": "b139"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22INS0100480250BK", "qty": 12.0, "unit": "ea", "id": "b140"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "34TRI0008", "qty": 10.0, "unit": "m", "id": "b141"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "24PAP0002", "qty": 10.0, "unit": "ea", "id": "b142"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22CBL1070015REKBFLP", "qty": 9.0, "unit": "ea", "id": "b143"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22NAM713PL22", "qty": 9.0, "unit": "ea", "id": "b144"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "34CSX00250011000105BKTC", "qty": 8.0, "unit": "m", "id": "b145"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22CBL1010015NNER", "qty": 6.0, "unit": "ea", "id": "b146"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22CBL1100025NNWR203", "qty": 4.0, "unit": "ea", "id": "b147"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22TER120000NNBO", "qty": 4.0, "unit": "ea", "id": "b148"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "DC2501P1100AH", "qty": 3.0, "unit": "ea", "id": "b149"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22CBL1090025BLNN", "qty": 3.0, "unit": "ea", "id": "b150"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22TER120000GYPN35", "qty": 2.0, "unit": "ea", "id": "b151"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "เบิกของตามม WA ไม่มีรหัส", "qty": 2.0, "unit": "ea", "id": "b152"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22INS0406000040GYUC", "qty": 1.7, "unit": "m", "id": "b153"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22CBL1060025NNWR210", "qty": 1.0, "unit": "ea", "id": "b154"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22INS0300130012BK", "qty": 1.0, "unit": "m", "id": "b155"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22STKC005", "qty": 1.0, "unit": "ea", "id": "b156"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22KEY02L0009", "qty": 1.0, "unit": "ea", "id": "b157"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "22TER040000NNOM", "qty": 0.52, "unit": "m", "id": "b158"}, {"product": "ตู้ PNL-IN-900x2000", "ctype": "PNL-IN-900x2000", "material": "34CSX00150011000105BKTC [Adapter Round]", "qty": 0.1, "unit": "m", "id": "b159"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22WEC0025WH", "qty": 113.0, "unit": "ea", "id": "b160"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22CBL1010015NNZN", "qty": 52.0, "unit": "ea", "id": "b161"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22SCW034WZM04060NBT", "qty": 20.0, "unit": "ea", "id": "b162"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22INS0100250100BK", "qty": 20.0, "unit": "ea", "id": "b163"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22INS0100360150BK", "qty": 20.0, "unit": "ea", "id": "b164"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22WEC0035BR", "qty": 18.0, "unit": "ea", "id": "b165"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22CBL1100015NNWR103", "qty": 15.0, "unit": "ea", "id": "b166"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "34CSX00150011000105BKTC", "qty": 13.1, "unit": "m", "id": "b167"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22CBL1010025NNER", "qty": 13.0, "unit": "ea", "id": "b168"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22INS0100480250BK", "qty": 12.0, "unit": "ea", "id": "b169"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22INS07003000BSGY", "qty": 11.0, "unit": "ea", "id": "b170"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "34TRI0008", "qty": 10.0, "unit": "m", "id": "b171"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "24PAP0002", "qty": 10.0, "unit": "ea", "id": "b172"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22CBL1070015REKBFLP", "qty": 9.0, "unit": "ea", "id": "b173"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22NAM713PL22", "qty": 9.0, "unit": "ea", "id": "b174"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "34CSX00250011000105BKTC", "qty": 8.0, "unit": "m", "id": "b175"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22CBL1100025NNWR203", "qty": 4.0, "unit": "ea", "id": "b176"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22CBL1010015NNER", "qty": 4.0, "unit": "ea", "id": "b177"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22TER120000NNBO", "qty": 4.0, "unit": "ea", "id": "b178"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "DC2501P1100AH", "qty": 3.0, "unit": "ea", "id": "b179"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22CBL1090025BLNN", "qty": 3.0, "unit": "ea", "id": "b180"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22TER120000GYPN35", "qty": 2.0, "unit": "ea", "id": "b181"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "เบิกของตามม WA ไม่มีรหัส", "qty": 2.0, "unit": "ea", "id": "b182"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22INS0406000040GYUC", "qty": 1.7, "unit": "m", "id": "b183"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22CBL1060025NNWR210", "qty": 1.0, "unit": "ea", "id": "b184"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22INS0300130012BK", "qty": 1.0, "unit": "m", "id": "b185"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22STKC005", "qty": 1.0, "unit": "ea", "id": "b186"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22KEY02L0009", "qty": 1.0, "unit": "ea", "id": "b187"}, {"product": "ตู้ PNL-OUT-800x1650", "ctype": "PNL-OUT-800x1650", "material": "22TER040000NNOM", "qty": 0.52, "unit": "m", "id": "b188"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22WEC0025WH", "qty": 113.0, "unit": "ea", "id": "b189"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22CBL1010015NNZN", "qty": 52.0, "unit": "ea", "id": "b190"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22SCW034WZM04060NBT", "qty": 20.0, "unit": "ea", "id": "b191"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22INS0100250100BK", "qty": 20.0, "unit": "ea", "id": "b192"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22INS0100360150BK", "qty": 20.0, "unit": "ea", "id": "b193"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22WEC0035BR", "qty": 18.0, "unit": "ea", "id": "b194"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22CBL1100015NNWR103", "qty": 15.0, "unit": "ea", "id": "b195"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "34CSX00150011000105BKTC", "qty": 13.1, "unit": "m", "id": "b196"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22CBL1010025NNER", "qty": 13.0, "unit": "ea", "id": "b197"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22INS0100480250BK", "qty": 12.0, "unit": "ea", "id": "b198"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22INS07003000BSGY", "qty": 11.0, "unit": "ea", "id": "b199"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "34TRI0008", "qty": 10.0, "unit": "m", "id": "b200"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "24PAP0002", "qty": 10.0, "unit": "ea", "id": "b201"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22CBL1070015REKBFLP", "qty": 9.0, "unit": "ea", "id": "b202"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22NAM713PL22", "qty": 9.0, "unit": "ea", "id": "b203"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "34CSX00250011000105BKTC", "qty": 8.0, "unit": "m", "id": "b204"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22CBL1100025NNWR203", "qty": 4.0, "unit": "ea", "id": "b205"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22CBL1010015NNER", "qty": 4.0, "unit": "ea", "id": "b206"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22TER120000NNBO", "qty": 4.0, "unit": "ea", "id": "b207"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "DC2501P1100AH", "qty": 3.0, "unit": "ea", "id": "b208"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22CBL1090025BLNN", "qty": 3.0, "unit": "ea", "id": "b209"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22TER120000GYPN35", "qty": 2.0, "unit": "ea", "id": "b210"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "เบิกของตามม WA ไม่มีรหัส", "qty": 2.0, "unit": "ea", "id": "b211"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22INS0406000040GYUC", "qty": 1.7, "unit": "m", "id": "b212"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22CBL1060025NNWR210", "qty": 1.0, "unit": "ea", "id": "b213"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22INS0300130012BK", "qty": 1.0, "unit": "m", "id": "b214"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22STKC005", "qty": 1.0, "unit": "ea", "id": "b215"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22KEY02L0009", "qty": 1.0, "unit": "ea", "id": "b216"}, {"product": "ตู้ PNL-OUT-800x1900", "ctype": "PNL-OUT-800x1900", "material": "22TER040000NNOM", "qty": 0.52, "unit": "m", "id": "b217"}], "steelArea": {}, "settings": {"sheetArea": 0, "sheetLossFactor": 1, "paintCoverage": 3, "paintLossFactor": 1}};
+const KEY='bp-records-v1',PKEY='bp-prefs-v1';
+const $=i=>document.getElementById(i);
+let recs=[],backend={mode:'local'},range='7',gl='th';
+const PERIODS=['เช้า','กลางวัน','เย็น','กลางคืน'];
 
-// storage: Supabase table "kv" (shared across everyone) -> fallback localStorage
-const SB_URL = 'https://jyivtasebcndtgdbcdlq.supabase.co';
-const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5aXZ0YXNlYmNuZHRnZGJjZGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTQ3ODAsImV4cCI6MjExMTk3MDc4MH0.krAwbirvyU4ArPeQVNWgFs_wH9hTHdL5lVR1SIRDCVk';
-let sbSession = null;   // Supabase Auth session ของ Admin: {access_token, refresh_token, expires_at, email}
-function sbSetSession(d, email){
-  sbSession = {access_token:d.access_token, refresh_token:d.refresh_token,
-    expires_at: Date.now() + (d.expires_in || 3600) * 1000,
-    email: email || (d.user && d.user.email) || (sbSession && sbSession.email) || ''};
-  if(typeof session !== 'undefined' && session && session.role === 'admin'){ session.auth = sbSession; saveSession(); }
-}
-async function sbRefresh(){
-  try{
-    const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, {
-      method:'POST', headers:{apikey: SB_KEY, 'Content-Type':'application/json'},
-      body: JSON.stringify({refresh_token: sbSession.refresh_token})
-    });
-    if(!r.ok) throw new Error('refresh ' + r.status);
-    sbSetSession(await r.json());
-    return true;
-  }catch(e){ sbSession = null; return false; }
-}
-async function sbHeaders(){
-  let tok = SB_KEY;
-  if(sbSession){
-    if(Date.now() > sbSession.expires_at - 60000) await sbRefresh();
-    if(sbSession) tok = sbSession.access_token;
-    else if(typeof sessionExpired === 'function') sessionExpired();
-  }
-  return {apikey: SB_KEY, Authorization: 'Bearer ' + tok};
-}
-window.storage = {
-  async get(k){
-    let reached = false;
-    try{
-      const r = await fetch(`${SB_URL}/rest/v1/kv?k=eq.${encodeURIComponent(k)}&select=v`, {headers: await sbHeaders(), cache:'no-store'});
-      if(r.ok){
-        reached = true;
-        const a = await r.json();
-        if(a.length) return {key:k, value:a[0].v};
-      }
-    }catch(e){}
-    // เข้าถึง Supabase ได้แต่ไม่มีแถวนี้ = ยังไม่เคยบันทึกจริงๆ (ห้ามหยิบค่าเก่าจาก localStorage มาใช้)
-    if(reached) throw new Error('not found');
-    // ติดต่อ Supabase ไม่ได้ -> ใช้ค่าสำรองในเครื่องเพื่อแสดงผลเท่านั้น
-    const v = localStorage.getItem(k);
-    if(v === null) throw new Error('offline');
-    return {key:k, value:v};
-  },
-  async set(k, v){
-    let ok = false;
-    try{
-      const r = await fetch(`${SB_URL}/rest/v1/kv?on_conflict=k`, {
-        method: 'POST',
-        headers: {...(await sbHeaders()), 'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
-        body: JSON.stringify({k, v, updated_at: new Date().toISOString()})
-      });
-      ok = r.ok;
-      if(!ok) console.warn('Supabase save failed', r.status, await r.text());
-    }catch(e){ console.warn('Supabase save error', e); }
-    if(!ok) throw new Error('save failed');
-    try{ localStorage.setItem(k, v); }catch(e){}
-    return {key:k, value:v};
-  }
+/* ---------- guidelines ---------- */
+const GL={
+ th:{name:'สมาคมความดันโลหิตสูงแห่งประเทศไทย',okMax:1,
+  levels:[
+   {n:'เหมาะสม',s:'< 120',d:'< 80',k:0,ic:'✓'},
+   {n:'ปกติ',s:'120–129',d:'และ/หรือ 80–84',k:1,ic:'✓'},
+   {n:'สูงกว่าปกติ (กลุ่มเสี่ยง)',s:'130–139',d:'และ/หรือ 85–89',k:2,ic:'!'},
+   {n:'ความดันสูง ระดับ 1 (เล็กน้อย)',s:'140–159',d:'และ/หรือ 90–99',k:3,ic:'▲'},
+   {n:'ความดันสูง ระดับ 2 (ปานกลาง)',s:'160–179',d:'และ/หรือ 100–109',k:4,ic:'▲'},
+   {n:'ความดันสูง ระดับ 3 (รุนแรง)',s:'≥ 180',d:'และ/หรือ ≥ 110',k:5,ic:'⚠'}],
+  lv:(s,d)=>Math.max(s<120?0:s<130?1:s<140?2:s<160?3:s<180?4:5, d<80?0:d<85?1:d<90?2:d<100?3:d<110?4:5),
+  emerg:(s,d)=>s>=180||d>=110,
+  notes:['ถ้าตัวบนและตัวล่างอยู่คนละระดับ ให้ใช้ระดับที่สูงกว่า','ความดันสูงเฉพาะตัวบน (Isolated systolic): ตัวบน ≥ 140 และตัวล่าง < 90','ค่าที่ใช้วินิจฉัยโดยทั่วไปคือ ≥ 140/90 จากการวัดซ้ำหลายครั้ง ส่วนการวัดเองที่บ้านมักใช้ ≥ 135/85','ตารางนี้ตรงกับการแบ่งระดับของสมาคมฯ (ตามเกณฑ์ ESC/ESH) ฉบับ พ.ศ. 2567 เรียกกลุ่ม 130–139 ว่า "ความดันโลหิตเริ่มสูง (กลุ่มเสี่ยง)"','อ้างอิง: แนวทางการรักษาโรคความดันโลหิตสูงในเวชปฏิบัติทั่วไป สมาคมความดันโลหิตสูงแห่งประเทศไทย']},
+ aha:{name:'AHA/ACC 2025',okMax:0,
+  levels:[
+   {n:'ปกติ (Normal)',s:'< 120',d:'และ < 80',k:0,ic:'✓'},
+   {n:'สูงกว่าปกติ (Elevated)',s:'120–129',d:'และ < 80',k:2,ic:'!'},
+   {n:'ความดันสูง ระยะ 1 (Stage 1)',s:'130–139',d:'หรือ 80–89',k:3,ic:'▲'},
+   {n:'ความดันสูง ระยะ 2 (Stage 2)',s:'≥ 140',d:'หรือ ≥ 90',k:4,ic:'▲'}],
+  lv:(s,d)=>Math.max(s<120?0:s<130?1:s<140?2:3, d<80?0:d<90?2:3),
+  emerg:(s,d)=>s>180||d>120,
+  notes:['ถ้าตัวบนและตัวล่างอยู่คนละระดับ ให้ใช้ระดับที่สูงกว่า','เกณฑ์นี้ใช้กับผู้ใหญ่ เป้าหมายส่วนใหญ่คือต่ำกว่า 130/80','AHA/ACC 2025 ใช้การแบ่งกลุ่มเดียวกับฉบับ 2017 และ มีแนวทางเฉพาะสำหรับผู้ที่เป็นโรคประจำตัวหรือตั้งครรภ์','อ้างอิง: 2025 AHA/ACC Guideline for the Prevention, Detection, Evaluation and Management of High Blood Pressure in Adults']}
 };
-let CABINET_TYPES = ['BOX-IN','BOX-OUT','BS-D','MDB-IN','PNL-IN-800x1800','PNL-IN-900x2000','PNL-OUT-800x1650','PNL-OUT-800x1900'];
-let materials = JSON.parse(JSON.stringify(SEED.materials));
-let bom = JSON.parse(JSON.stringify(SEED.bom));
-let steelArea = SEED.steelArea;
-let settings = SEED.settings;
-
-const STORAGE_KEY = 'proto_stock_v1';           // legacy: stock/min only (for migration)
-const MATERIALS_KEY = 'elec_materials_v1';     // full materials list (shared, editable)
-const CABS_KEY = 'elec_cabinets_v1';          // cabinet list (shared, editable)
-const BOM_KEY = 'elec_bom_v1';                 // full BOM / usage list (shared, editable)
-
-function nf(n){
-  n = +n || 0;
-  return (Math.round(n*10000)/10000).toLocaleString('en-US',{maximumFractionDigits:4});
+const LOW={n:'ค่อนข้างต่ำ',k:'low',ic:'▼'};
+const col=k=>`var(--c-${k})`;
+function classify(r,key=gl){
+  const g=GL[key];
+  if(r.sys<90||r.dia<60)return{low:true,i:-1,n:LOW.n,k:'low',ic:LOW.ic};
+  const i=g.lv(r.sys,r.dia),L=g.levels[i];
+  return{low:false,i,n:L.n,k:L.k,ic:L.ic,iso:r.sys>=140&&r.dia<90};
+}
+const pulseTag=p=>p<60?'ช้า':p>100?'เร็ว':'';
+function chip(c,extra){
+  const s=document.createElement('span');s.className='chip';
+  const d=document.createElement('i');d.className='dot';d.style.background=col(c.k);s.appendChild(d);
+  s.append(c.ic+' '+c.n+(extra&&c.iso?' · เฉพาะตัวบน':''));return s;
 }
 
-/* ---------------- uploaded photos (materials + cabinets) with free crop ---------------- */
-const MY_PHOTOS_KEY = 'elec_photos_v1';
-let myPhotos = {};
-const cabKey = c => 'CAB:' + c;
-async function loadMyPhotos(){
-  // รูปที่ Admin อัปโหลด: อ่านจากตาราง material_photos (ทุกคนเห็นเหมือนกัน)
-  // ถ้าตารางยังว่าง/อ่านไม่ได้ ใช้ข้อมูลเก่าใน kv ไปก่อน
-  let legacy = {}, rows = null;
-  try{ legacy = JSON.parse((await window.storage.get(MY_PHOTOS_KEY)).value) || {}; }catch(e){}
+/* ---------- date helpers ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function nowParts(){const n=new Date();return{d:ymd(n),t:`${pad(n.getHours())}:${pad(n.getMinutes())}`}}
+function periodOf(t){const h=+t.split(':')[0];return h>=5&&h<11?'เช้า':h>=11&&h<16?'กลางวัน':h>=16&&h<21?'เย็น':'กลางคืน'}
+function resetWhen(){const n=nowParts();$('date').value=n.d;$('time').value=n.t;$('period').value=periodOf(n.t)}
+const thDate=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const thShort=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+const thMid=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
+
+/* ---------- storage ---------- */
+function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(recs))}catch(e){}}
+function loadPrefs(){try{const p=JSON.parse(localStorage.getItem(PKEY)||'{}');if(['7','30','all'].includes(p.range))range=p.range;if(GL[p.gl])gl=p.gl}catch(e){}}
+function savePrefs(){try{localStorage.setItem(PKEY,JSON.stringify({range,gl}))}catch(e){}}
+async function addRec(r){
+  if(backend.mode==='db'){await backend.db.doc(backend.base+'/'+r.id).set(r)}
+  else{recs.push(r);saveLocal();render()}
+}
+async function delRec(id){
+  if(backend.mode==='db'){await backend.db.doc(backend.base+'/'+id).delete()}
+  else{recs=recs.filter(x=>x.id!==id);saveLocal();render()}
+}
+async function initBackend(){
+  recs=loadLocal();render();
   try{
-    const r = await fetch(`${SB_URL}/rest/v1/material_photos?select=key,photo_url,hidden`, {headers: await sbHeaders()});
-    if(r.ok) rows = await r.json();
-  }catch(e){}
-  if(rows && rows.length){
-    const m = {};
-    rows.forEach(x => { const v = x.hidden ? HIDDEN : x.photo_url; if(v) m[x.key] = v; });
-    myPhotos = m;
-  }else myPhotos = legacy;
+    const [user,db]=await Promise.all([claude.use('user'),claude.use('db')]);
+    if(!user||!db){$('mode').textContent='บันทึกในเบราว์เซอร์นี้';return}
+    const uid=await user.id();
+    backend={mode:'db',db,base:'data/users/'+uid};
+    $('mode').textContent='🔒 บันทึกส่วนตัวในบัญชีของคุณ';
+    db.collection(backend.base).onSnapshot(snap=>{
+      recs=snap.docs.map(d=>({...d.data(),id:d.id}));render();
+    });
+  }catch(e){$('mode').textContent='บันทึกในเบราว์เซอร์นี้'}
 }
-function redrawPhotos(){
-  renderHome(); renderMaterialList();
-  if(currentCode && byCode(currentCode)) renderResult(currentCode);
-  else if(selectedCab) pickCabinet(selectedCab);
+
+/* ---------- helpers ---------- */
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const asc=a=>[...a].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+const avg=(a,k)=>a.reduce((s,r)=>s+r[k],0)/a.length;
+const r1=v=>Math.round(v*10)/10;
+function inRange(r){
+  if(range==='all')return true;
+  const c=new Date();c.setDate(c.getDate()-(range==='7'?6:29));
+  return r.date>=ymd(c);
 }
-const PHOTO_BUCKET = 'material-photos';
-const photoPath = key => { let h = 2166136261; for(const ch of key){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16) + '.jpg'; };
-async function setMyPhoto(key, url){
-  if(!canEdit) return false;
-  if(!sbSession){ showToast('กรุณาล็อคอิน Admin ใหม่ก่อนบันทึกรูป'); return false; }
-  try{
-    const H = await sbHeaders();
-    const tbl = `${SB_URL}/rest/v1/material_photos`;
-    const path = photoPath(key);
-    let shown;
-    if(url && url !== HIDDEN){
-      const blob = await (await fetch(url)).blob();
-      const up = await fetch(`${SB_URL}/storage/v1/object/${PHOTO_BUCKET}/${path}`, {method:'POST', headers:{...H, 'Content-Type':'image/jpeg', 'x-upsert':'true'}, body: blob});
-      if(!up.ok) throw new Error('upload ' + up.status);
-      shown = `${SB_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${path}?v=${Date.now()}`;
-      const r = await fetch(`${tbl}?on_conflict=key`, {method:'POST', headers:{...H, 'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
-        body: JSON.stringify({key, photo_url: shown, storage_path: path, hidden:false, source:'upload', updated_at:new Date().toISOString()})});
-      if(!r.ok) throw new Error('table ' + r.status);
-    }else if(url === HIDDEN){
-      shown = HIDDEN;
-      const r = await fetch(`${tbl}?on_conflict=key`, {method:'POST', headers:{...H, 'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
-        body: JSON.stringify({key, photo_url:null, storage_path:null, hidden:true, source:'upload', updated_at:new Date().toISOString()})});
-      if(!r.ok) throw new Error('table ' + r.status);
-    }else{
-      const r = await fetch(`${tbl}?key=eq.${encodeURIComponent(key)}`, {method:'DELETE', headers:H});
-      if(!r.ok) throw new Error('table ' + r.status);
-      fetch(`${SB_URL}/storage/v1/object/${PHOTO_BUCKET}/${path}`, {method:'DELETE', headers:H}).catch(()=>{});
-    }
-    const next = Object.assign({}, myPhotos);
-    if(shown) next[key] = shown; else delete next[key];
-    myPhotos = next;
-  }catch(e){
-    console.warn('save photo failed', e);
-    showToast('บันทึกรูปขึ้น Supabase ไม่สำเร็จ (' + e.message + ')');
-    return false;
+
+/* ---------- line chart with hover ---------- */
+function lineChart(host,pts,o){
+  const svg=host.querySelector('svg'),tip=host.querySelector('.tip');svg.textContent='';
+  const NS='http://www.w3.org/2000/svg',W=640,H=o.h,L=38,R=14,T=12,B=28;
+  const mk=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
+  const vals=pts.flatMap(r=>o.series.map(s=>r[s.k])).concat((o.refs||[]).map(f=>f.v));
+  let lo=Math.min(...vals,o.band?o.band[0]:Infinity)-4,hi=Math.max(...vals,o.band?o.band[1]:-Infinity)+4;
+  const step=hi-lo<=50?10:hi-lo<=120?20:50;
+  lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const x=i=>pts.length===1?(L+W-R)/2:L+(W-L-R)*i/(pts.length-1);
+  if(o.band){mk('rect',{x:L,y:y(o.band[1]),width:W-L-R,height:y(o.band[0])-y(o.band[1]),fill:o.series[0].c,opacity:.12})}
+  for(let v=lo;v<=hi;v+=step){
+    mk('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)'});
+    mk('text',{x:L-6,y:y(v)+4,'text-anchor':'end','font-size':11,fill:'var(--mute)'},v);
   }
-  redrawPhotos(); showToast(url && url !== HIDDEN ? 'บันทึกรูปแล้ว' : 'ลบรูปแล้ว'); return true;
-}
-const HIDDEN = '-';   // site photo removed from this project (source site is not touched)
-const hasOwn = key => !!myPhotos[key] && myPhotos[key] !== HIDDEN;
-const shownPhoto = key => myPhotos[key] === HIDDEN ? '' : (myPhotos[key] || photos.get(key) || '');
-function photoTools(key){
-  const k = escapeAttr(key);
-  return `<div class="ptools"><button type="button" class="btn small" data-key="${k}" onclick="pickPhoto(this.dataset.key)">📷 ${shownPhoto(key) ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}</button>
-    <button type="button" class="btn small" data-key="${k}" onclick="openPaste(this.dataset.key)">📋 วางรูป</button>
-    ${shownPhoto(key) ? `<button type="button" class="btn small danger-outline" data-key="${k}" onclick="removePhoto(this.dataset.key)">🗑 ลบรูป</button>` : ''}</div>`;
-}
-function cabPhotoHtml(c){
-  const u = myPhotos[cabKey(c)];
-  return u ? `<img class="cabphoto" src="${escapeAttr(u)}" alt="รูปตู้ ${escapeAttr(c)}">` : '';
-}
-async function removePhoto(key){
-  if(!canEdit || !(await askConfirm('ลบรูปนี้?'))) return;
-  // deleting an upload falls back to the site photo; deleting the site photo hides it
-  setMyPhoto(key, hasOwn(key) ? undefined : HIDDEN);
-}
-function pickPhoto(key){
-  if(!canEdit) return;
-  const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*';
-  input.onchange = () => { if(input.files[0]) openCrop(key, input.files[0]); };
-  input.click();
-}
-let cropKey = null, cropSrc = null, box = {x:0,y:0,w:1,h:1};
-function openCrop(key, file){
-  const img = new Image(), url = URL.createObjectURL(file);
-  img.onload = () => {
-    const r = Math.min(1, 1600 / Math.max(img.width, img.height));
-    cropSrc = document.createElement('canvas'); cropSrc.width = Math.round(img.width*r) || 1; cropSrc.height = Math.round(img.height*r) || 1;
-    const x = cropSrc.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,cropSrc.width,cropSrc.height); x.drawImage(img,0,0,cropSrc.width,cropSrc.height);
-    URL.revokeObjectURL(url); cropKey = key;
-    document.getElementById('cropModal').classList.add('show');
-    drawCrop(); resetCrop();
+  for(const f of o.refs||[]){
+    mk('line',{x1:L,x2:W-R,y1:y(f.v),y2:y(f.v),stroke:f.c,'stroke-width':1.5,'stroke-dasharray':'5 4'});
+    mk('text',{x:W-R-2,y:y(f.v)-4,'text-anchor':'end','font-size':11,fill:'var(--mute)'},f.t);
+  }
+  const labelStep=Math.ceil(pts.length/7);
+  pts.forEach((r,i)=>{if(i%labelStep===0||i===pts.length-1)mk('text',{x:x(i),y:H-9,'text-anchor':'middle','font-size':11,fill:'var(--mute)'},thShort(r.date))});
+  for(const s of o.series){
+    if(pts.length>1)mk('polyline',{points:pts.map((r,i)=>x(i)+','+y(r[s.k])).join(' '),fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
+    const rr=pts.length>40?2.5:4;
+    pts.forEach((r,i)=>mk('circle',{cx:x(i),cy:y(r[s.k]),r:rr,fill:s.c,stroke:'var(--card)','stroke-width':2}));
+  }
+  const cross=mk('line',{y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1,visibility:'hidden'});
+  const hot=o.series.map(s=>mk('circle',{r:6,fill:s.c,stroke:'var(--card)','stroke-width':2,visibility:'hidden'}));
+  const hide=()=>{tip.hidden=true;cross.setAttribute('visibility','hidden');hot.forEach(h=>h.setAttribute('visibility','hidden'))};
+  svg.onpointermove=e=>{
+    const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W;
+    let i=pts.length===1?0:Math.round((px-L)/(W-L-R)*(pts.length-1));i=Math.max(0,Math.min(pts.length-1,i));
+    const r=pts[i],cx=x(i);
+    cross.setAttribute('x1',cx);cross.setAttribute('x2',cx);cross.setAttribute('visibility','visible');
+    hot.forEach((h,j)=>{h.setAttribute('cx',cx);h.setAttribute('cy',y(r[o.series[j].k]));h.setAttribute('visibility','visible')});
+    tip.textContent='';o.tip(r,tip);tip.hidden=false;
+    const w=tip.offsetWidth,bw=host.clientWidth,pxx=cx/W*bw;
+    tip.style.left=Math.max(w/2,Math.min(bw-w/2,pxx))+'px';
   };
-  img.onerror = () => { URL.revokeObjectURL(url); showToast('เปิดไฟล์รูปนี้ไม่ได้'); };
-  img.src = url;
+  svg.onpointerleave=hide;svg.onpointerdown=svg.onpointermove;
 }
-/* ---------------- paste a picture (Ctrl+V) ---------------- */
-let pasteKey = null;
-function openPaste(key){
-  if(!canEdit) return;
-  pasteKey = key;
-  const b = document.getElementById('pasteBox'); b.value = '';
-  document.getElementById('pasteModal').classList.add('show'); b.focus();
-}
-function closePaste(){ pasteKey = null; document.getElementById('pasteModal').classList.remove('show'); }
-// image link (or <img> copied as HTML): only works when the source site allows other pages to read it
-function openCropUrl(key, src){
-  const fail = () => showToast('ดึงรูปจากลิงก์ไม่ได้ ให้คลิกขวาที่รูป แล้วเลือก "คัดลอกรูปภาพ"');
-  fetch(src).then(r => { if(!r.ok) throw 0; return r.blob(); })
-    .then(b => { if(!b.type.startsWith('image/')) throw 0; closePaste(); openCrop(key, b); })
-    .catch(fail);
-}
-document.addEventListener('paste', e => {
-  const cd = e.clipboardData;
-  if(!canEdit || !cd) return;
-  const item = Array.from(cd.items || []).find(i => i.kind === 'file' && i.type.startsWith('image/'));
-  const file = item && item.getAsFile();
-  const text = (cd.getData('text/plain') || '').trim();
-  const cropping = document.getElementById('cropModal').classList.contains('show');
-  let key = cropping ? cropKey : pasteKey;
-  if(!key){
-    // no paste window open: leave normal text pasting alone
-    if(!file || (text && e.target.closest && e.target.closest('input,textarea'))) return;
-    const shown = Array.from(document.querySelectorAll('.ptools button:first-child')).filter(b => b.getClientRects().length);
-    const hovered = shown.filter(b => b.closest('.ptools').parentElement.matches(':hover'));
-    const keys = [...new Set((hovered.length ? hovered : shown).map(b => b.dataset.key))];
-    if(keys.length !== 1){ showToast('กดปุ่ม "📋 วางรูป" ที่รายการที่ต้องการก่อน'); return; }
-    key = keys[0];
+function tipRows(r,tip,rows){
+  tip.appendChild(el('div','th',`${thMid(r.date)} · ${r.time} (${r.period||''})`));
+  for(const [c,l,v] of rows){
+    const row=el('div','tr');const a=el('span');const d=el('i','dot');d.style.background=c;a.append(d,l);
+    row.append(a,el('b',null,v));tip.appendChild(row);
   }
+}
+
+/* ---------- render ---------- */
+function render(){
+  const all=asc(recs),rs=all.filter(inRange);
+  renderDash(all,rs);renderRef(all);renderList();
+}
+function renderDash(all,rs){
+  const empty=!all.length;
+  $('dash-empty').hidden=!empty;$('dash-body').hidden=empty;
+  $('dash-empty').textContent='ยังไม่มีข้อมูลสำหรับแสดงผล — เพิ่มบันทึกแรกด้านบนได้เลย';
+  if(empty)return;
+  // hero: latest overall
+  const last=all[all.length-1],c=classify(last);
+  $('hero').style.borderLeftColor=col(c.k);
+  $('h-s').textContent=last.sys;$('h-d').textContent=last.dia;$('h-p').textContent=last.pul;
+  $('h-when').textContent=`${thDate(last.date)} ${last.time}`;
+  const hc=$('h-chip');hc.replaceWith(Object.assign(chip(c,true),{id:'h-chip'}));
+  const pt=pulseTag(last.pul);
+  $('h-sub').textContent=`ชีพจร${pt?'เต้น'+pt+'กว่าช่วงปกติขณะพัก (60–100)':'อยู่ในช่วงปกติขณะพัก (60–100)'}`;
+  const al=$('h-alert');
+  if(GL[gl].emerg(last.sys,last.dia)){al.hidden=false;al.textContent='ค่าล่าสุดสูงมาก หากมีอาการ เช่น เจ็บหน้าอก หายใจลำบาก ปวดศีรษะรุนแรง ชาหรืออ่อนแรงครึ่งซีก พูดไม่ชัด ให้รีบไปโรงพยาบาลหรือโทร 1669 ทันที หากไม่มีอาการ ควรวัดซ้ำหลังพัก 5 นาทีและปรึกษาแพทย์โดยเร็ว'}
+  else if(c.low){al.hidden=false;al.textContent='ค่าล่าสุดค่อนข้างต่ำ (ต่ำกว่า 90/60) หากมีอาการหน้ามืด เป็นลม หรือใจสั่น ควรพบแพทย์'}
+  else al.hidden=true;
+  // KPIs for range
+  const rl={7:'7 วันล่าสุด',30:'30 วันล่าสุด',all:'ทั้งหมด'}[range];
+  if(!rs.length){
+    ['k-s','k-d','k-p'].forEach(i=>$(i).textContent='–');$('k-n').textContent='0';$('k-nl').textContent='ครั้งที่วัด ('+rl+')';
+    $('k-avgcat').textContent='ไม่มีข้อมูลในช่วงนี้ — ลองเลือก "ทั้งหมด"';
+  }else{
+    const as=avg(rs,'sys'),ad=avg(rs,'dia');
+    $('k-s').textContent=Math.round(as);$('k-d').textContent=Math.round(ad);$('k-p').textContent=Math.round(avg(rs,'pul'));
+    const ok=rs.filter(r=>{const k=classify(r);return !k.low&&k.i<=GL[gl].okMax}).length;
+    $('k-n').textContent=rs.length;$('k-nl').textContent=`ครั้งที่วัด (${rl}) · ในเกณฑ์ดี ${Math.round(ok/rs.length*100)}%`;
+    const ac=classify({sys:as,dia:ad}),box=$('k-avgcat');box.textContent='ค่าเฉลี่ยอยู่ในระดับ: ';box.appendChild(chip(ac));
+  }
+  // charts
+  const bp=$('bp-box'),pl=$('pl-box');
+  if(!rs.length){bp.hidden=pl.hidden=true;$('dist').textContent='';$('dl').textContent='';$('pt').textContent='';$('dist-n').textContent='';return}
+  bp.hidden=pl.hidden=false;
+  const cp=rs.slice(-60);
+  lineChart(bp,cp,{h:240,series:[{k:'sys',c:'var(--s1)'},{k:'dia',c:'var(--s2)'}],
+    refs:[{v:140,c:'var(--s1)',t:'ตัวบน 140'},{v:90,c:'var(--s2)',t:'ตัวล่าง 90'}],
+    tip:(r,tip)=>{tipRows(r,tip,[['var(--s1)','ตัวบน',r.sys],['var(--s2)','ตัวล่าง',r.dia],['var(--s3)','ชีพจร',r.pul]]);
+      const k=classify(r);tip.appendChild(chip(k,true));if(r.memo)tip.appendChild(el('div','tm','📝 '+r.memo))}});
+  lineChart(pl,cp,{h:150,series:[{k:'pul',c:'var(--s3)'}],band:[60,100],
+    tip:(r,tip)=>{tipRows(r,tip,[['var(--s3)','ชีพจร',r.pul]]);const t=pulseTag(r.pul);tip.appendChild(el('div','tm',t?'เต้น'+t+'กว่าช่วงปกติ':'อยู่ในช่วงปกติ'))}});
+  // distribution
+  const g=GL[gl],cnt=new Map();
+  for(const r of rs){const k=classify(r),key=k.low?'low':k.i;cnt.set(key,(cnt.get(key)||0)+1)}
+  const defs=[...g.levels.map((L,i)=>({key:i,n:L.n,k:L.k,ic:L.ic})),{key:'low',n:LOW.n,k:'low',ic:LOW.ic}];
+  const dist=$('dist'),dl=$('dl');dist.textContent='';dl.textContent='';
+  $('dist-n').textContent=`(${rs.length} ครั้ง)`;
+  for(const d of defs){
+    const n=cnt.get(d.key)||0;
+    if(n){const s=el('i');s.style.flex=n;s.style.background=col(d.k);s.title=`${d.n}: ${n} ครั้ง`;dist.appendChild(s)}
+    const row=el('div');const dot=el('i','dot');dot.style.background=col(d.k);
+    row.append(dot,`${d.ic} ${d.n}`);row.appendChild(el('b',null,n?`${n} (${Math.round(n/rs.length*100)}%)`:'0'));
+    if(!n)row.style.opacity=.5;dl.appendChild(row);
+  }
+  // by period
+  const tb=$('pt');tb.textContent='';
+  for(const p of PERIODS){
+    const a=rs.filter(r=>r.period===p),tr=el('tr');
+    tr.appendChild(el('td',null,p));tr.appendChild(Object.assign(el('td','n',a.length),{}));
+    for(const k of ['sys','dia','pul'])tr.appendChild(el('td','n',a.length?Math.round(avg(a,k)):'–'));
+    tb.appendChild(tr);
+  }
+}
+function renderRef(all){
+  const g=GL[gl];$('ref-name').textContent='ตาม'+(gl==='th'?'เกณฑ์':'แนวทาง ')+g.name;
+  const last=all.length?classify(all[all.length-1]):null;
+  const b=$('ref-body');b.textContent='';
+  g.levels.forEach((L,i)=>{
+    const tr=el('tr',last&&!last.low&&last.i===i?'cur':'');
+    const td=el('td');const nm=el('div','nm');const d=el('i','dot');d.style.background=col(L.k);
+    nm.append(d,`${L.ic} ${L.n}`);if(tr.className)nm.appendChild(el('span','you','← ค่าล่าสุดของคุณ'));
+    td.appendChild(nm);tr.append(td,el('td',null,L.s),el('td',null,L.d));b.appendChild(tr);
+  });
+  const x=$('ref-extra');x.textContent='';
+  const lowCur=last&&last.low;
+  const rows=[
+    ['ความดันต่ำ (เกณฑ์ทั่วไป)','ตัวบน < 90 หรือ ตัวล่าง < 60','หากมีอาการหน้ามืด เป็นลม ควรพบแพทย์','low',lowCur],
+    ['ชีพจรเต้นช้า','< 60 ครั้ง/นาที','ขณะพัก (นักกีฬาหรือผู้ใช้ยาบางชนิดอาจต่ำกว่านี้ได้)','3',false],
+    ['ชีพจรปกติ','60–100 ครั้ง/นาที','ขณะพัก','0',false],
+    ['ชีพจรเต้นเร็ว','> 100 ครั้ง/นาที','ขณะพัก','2',false]];
+  for(const [n,a,bb,k,cur] of rows){
+    const tr=el('tr',cur?'cur':'');const td=el('td');const nm=el('div','nm');const d=el('i','dot');d.style.background=col(k);
+    nm.append(d,n);if(cur)nm.appendChild(el('span','you','← ค่าล่าสุดของคุณ'));td.appendChild(nm);
+    tr.append(td,el('td',null,a),el('td',null,bb));x.appendChild(tr);
+  }
+  const ul=$('ref-notes');ul.textContent='';g.notes.forEach(t=>ul.appendChild(el('li',null,t)));
+}
+function renderList(){
+  const sorted=[...recs].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const list=$('list');list.textContent='';
+  if(!sorted.length){list.appendChild(el('div','empty','ยังไม่มีบันทึก — เริ่มจดค่าแรกด้านบนได้เลย'))}
+  let cur=null,box=null;
+  for(const r of sorted){
+    if(r.date!==cur){cur=r.date;box=el('div','day');box.appendChild(el('div','dh',thDate(r.date)));list.appendChild(box)}
+    const c=classify(r);
+    const it=el('div','item');it.style.borderLeftColor=col(c.k);
+    const w=el('div','when');w.appendChild(el('b',null,r.time));w.append(r.period||'');
+    const mid=el('div'),n=el('div','nums');
+    const pt=pulseTag(r.pul);
+    n.append(el('span','s',r.sys),' / ',el('span','d',r.dia),el('small',null,'♥ '+r.pul+(pt?' ('+pt+')':'')),chip(c,true));
+    mid.appendChild(n);
+    if(r.memo)mid.appendChild(el('div','m','📝 '+r.memo));
+    const b=el('button','del','🗑');b.type='button';b.title='ลบ';
+    b.onclick=()=>{if(b.dataset.s){delRec(r.id)}else{b.dataset.s=1;b.textContent='ยืนยันลบ?';b.style.fontSize='13px';setTimeout(()=>{b.dataset.s='';b.textContent='🗑';b.style.fontSize=''},3000)}};
+    it.append(w,mid,b);box.appendChild(it);
+  }
+}
+
+/* ---------- controls ---------- */
+document.querySelectorAll('.pills button').forEach(b=>b.addEventListener('click',()=>{range=b.dataset.r;syncCtl();savePrefs();render()}));
+$('gl').addEventListener('change',()=>{gl=$('gl').value;savePrefs();render()});
+function syncCtl(){document.querySelectorAll('.pills button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===range)));$('gl').value=gl}
+
+/* ---------- form ---------- */
+$('time').addEventListener('input',()=>{$('period').value=periodOf($('time').value||'12:00')});
+$('form').addEventListener('submit',async e=>{
   e.preventDefault();
-  if(file){ closePaste(); openCrop(key, file); return; }
-  const html = cd.getData('text/html');
-  const img = html && new DOMParser().parseFromString(html, 'text/html').querySelector('img[src]');
-  const src = img ? img.getAttribute('src') : text;
-  if(/^(https?:\/\/|data:image\/)/i.test(src)) openCropUrl(key, src);
-  else showToast('ในคลิปบอร์ดไม่มีรูป ให้คัดลอกรูปก่อน');
-});
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && pasteKey) closePaste(); });
-function drawCrop(){
-  const c = document.getElementById('cropCanvas');
-  const r = Math.min((innerWidth-72)/cropSrc.width, (innerHeight-190)/cropSrc.height, 1);
-  c.width = cropSrc.width; c.height = cropSrc.height;
-  c.style.width = cropSrc.width*r + 'px'; c.style.height = cropSrc.height*r + 'px';
-  c.getContext('2d').drawImage(cropSrc,0,0);
-}
-function showBox(){
-  const st = document.getElementById('cropBox').style;
-  st.left = box.x*100+'%'; st.top = box.y*100+'%'; st.width = box.w*100+'%'; st.height = box.h*100+'%';
-}
-function resetCrop(){ box = {x:0,y:0,w:1,h:1}; showBox(); }
-function rotateCrop(){
-  const c = document.createElement('canvas'); c.width = cropSrc.height; c.height = cropSrc.width;
-  const x = c.getContext('2d'); x.translate(c.width,0); x.rotate(Math.PI/2); x.drawImage(cropSrc,0,0);
-  cropSrc = c; drawCrop(); resetCrop();
-}
-function closeCrop(){ document.getElementById('cropModal').classList.remove('show'); cropSrc = null; }
-async function saveCrop(){
-  const sx = box.x*cropSrc.width, sy = box.y*cropSrc.height, sw = box.w*cropSrc.width, sh = box.h*cropSrc.height;
-  const r = Math.min(1, 600 / Math.max(sw, sh));
-  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw*r)); c.height = Math.max(1, Math.round(sh*r));
-  c.getContext('2d').drawImage(cropSrc, sx, sy, sw, sh, 0, 0, c.width, c.height);
-  if(await setMyPhoto(cropKey, c.toDataURL('image/jpeg', 0.75))) closeCrop();
-}
-(function initCrop(){
-  const el = document.getElementById('cropBox'), stage = document.getElementById('cropStage');
-  ['nw','n','ne','e','se','s','sw','w'].forEach(d => {
-    const h = document.createElement('i'); h.dataset.d = d; h.style.cursor = d + '-resize';
-    h.style.left = d.includes('w') ? '0' : d.includes('e') ? '100%' : '50%';
-    h.style.top = d.includes('n') ? '0' : d.includes('s') ? '100%' : '50%';
-    el.appendChild(h);
-  });
-  let drag = null;
-  const clamp = (v,a,b) => Math.min(b, Math.max(a, v)), MIN = 0.05;
-  el.addEventListener('pointerdown', e => {
-    e.preventDefault(); el.setPointerCapture(e.pointerId);
-    drag = {d: e.target.dataset.d || '', px: e.clientX, py: e.clientY, b: Object.assign({}, box)};
-  });
-  el.addEventListener('pointermove', e => {
-    if(!drag) return;
-    const rc = stage.getBoundingClientRect(), dx = (e.clientX-drag.px)/rc.width, dy = (e.clientY-drag.py)/rc.height, b = drag.b, d = drag.d;
-    if(!d){ box = {x: clamp(b.x+dx,0,1-b.w), y: clamp(b.y+dy,0,1-b.h), w: b.w, h: b.h}; }
-    else{
-      let l = b.x, t = b.y, r = b.x+b.w, bt = b.y+b.h;
-      if(d.includes('w')) l = clamp(l+dx, 0, r-MIN);
-      if(d.includes('e')) r = clamp(r+dx, l+MIN, 1);
-      if(d.includes('n')) t = clamp(t+dy, 0, bt-MIN);
-      if(d.includes('s')) bt = clamp(bt+dy, t+MIN, 1);
-      box = {x:l, y:t, w:r-l, h:bt-t};
-    }
-    showBox();
-  });
-  ['pointerup','pointercancel'].forEach(n => el.addEventListener(n, () => drag = null));
-})();
-
-/* ---------------- photos from Tool & Material Visual Dictionary (read only) ---------------- */
-const PHOTO_API = 'https://ibjdxxauuysmabnlisxa.supabase.co/rest/v1/item-photo?select=code,photo_url&order=created_at.desc';
-const PHOTO_KEY = 'sb_publishable_hHGgu-a_uk3fJnF2H-lmSA_U9YOZiQa';   // publishable (public) key
-const photos = new Map();
-const photoCode = c => String(c || '').trim().toUpperCase();
-function photoHtml(code, cls){
-  const u = shownPhoto(photoCode(code));
-  return u ? `<img class="mphoto ${cls||''}" src="${escapeAttr(u)}" alt="รูปวัสดุ ${escapeAttr(code)}" loading="lazy" onerror="this.remove()">` : '';
-}
-async function loadPhotos(){
-  try{
-    const res = await fetch(PHOTO_API, {headers:{apikey: PHOTO_KEY}});
-    if(!res.ok) throw new Error('HTTP ' + res.status);
-    (await res.json()).forEach(r => {
-      const c = photoCode(r.code);
-      if(c && /^https:\/\//.test(r.photo_url || '') && !photos.has(c)) photos.set(c, r.photo_url);
-    });
-    renderMaterialList();
-    if(currentCode) renderResult(currentCode);
-    else if(selectedCab) pickCabinet(selectedCab);
-  }catch(e){
-    console.warn('โหลดรูปวัสดุไม่สำเร็จ', e);
-    showToast('โหลดรูปวัสดุไม่สำเร็จ');
-  }
-}
-
-function byCode(code){ return materials.find(m => m.code === code); }
-
-let _confirmResolve = null;
-function askConfirm(message){
-  return new Promise(resolve => {
-    _confirmResolve = resolve;
-    document.getElementById('confirmMsg').textContent = message;
-    document.getElementById('confirmOverlay').classList.add('show');
-  });
-}
-function _closeConfirm(result){
-  document.getElementById('confirmOverlay').classList.remove('show');
-  if(_confirmResolve){ _confirmResolve(result); _confirmResolve = null; }
-}
-document.getElementById('confirmOkBtn').addEventListener('click', () => _closeConfirm(true));
-document.getElementById('confirmCancelBtn').addEventListener('click', () => _closeConfirm(false));
-document.getElementById('confirmOverlay').addEventListener('click', (e) => {
-  if(e.target.id === 'confirmOverlay') _closeConfirm(false);
+  const sv=$('sys').value.trim(),dv=$('dia').value.trim(),pv=$('pul').value.trim(),err=$('err');
+  const sys=Number(sv),dia=Number(dv),pul=Number(pv);
+  err.textContent='';
+  if(!sv||!dv||!pv||!isFinite(sys)||!isFinite(dia)||!isFinite(pul)){err.textContent='กรุณากรอกตัวเลขให้ครบทั้ง 3 ค่า (ตัวบน ตัวล่าง ชีพจร)';return}
+  if(!$('date').value||!$('time').value){err.textContent='กรุณาระบุวันที่และเวลา';return}
+  const r={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sys,dia,pul,
+    date:$('date').value,time:$('time').value,period:$('period').value,memo:$('memo').value.trim(),created:Date.now()};
+  try{await addRec(r)}catch(x){err.textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง';return}
+  ['sys','dia','pul','memo'].forEach(i=>$(i).value='');
+  resetWhen();$('sys').focus();
 });
 
-let nextBomIdCounter = null;
-function nextBomId(){
-  if(nextBomIdCounter === null){
-    let max = 0;
-    bom.forEach(x => {
-      const n = parseInt(String(x.id||'').replace(/[^0-9]/g,''), 10);
-      if(!isNaN(n) && n > max) max = n;
-    });
-    nextBomIdCounter = max;
+/* ---------- CSV ---------- */
+$('csv').addEventListener('click',async()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['วันที่','เวลา','ช่วงวัน','ตัวบน','ตัวล่าง','ชีพจร','ระดับ ('+GL[gl].name+')','หมายเหตุ']];
+  asc(recs).forEach(r=>rows.push([r.date,r.time,r.period,r.sys,r.dia,r.pul,classify(r).n,r.memo]));
+  const text='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n');
+  try{const dl=await claude.use('downloads');if(!dl)throw 0;await dl.save({filename:'blood-pressure.csv',data:text})}
+  catch(e){const m=e&&e.code==='declined'?'ยกเลิกการดาวน์โหลด':'บันทึกไฟล์ไม่สำเร็จ (รหัส: '+((e&&e.code)||'no-downloads')+')';$('xmsg').textContent=m;$('xmsg2').textContent=m}
+});
+
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  if(t!=='dashboard')t='record';
+  $('tab-record').hidden=t!=='record';$('tab-dash').hidden=t!=='dashboard';
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
+  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+  if(t==='dashboard')render();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+
+
+/* ---------- Excel export (self-contained .xlsx writer, no external library) ---------- */
+const enc=new TextEncoder();
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){
+  const parts=[],cen=[];let off=0;
+  for(const f of files){
+    const nb=enc.encode(f.name),d=f.data,crc=crc32(d);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nb.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),nb,d);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nb);
+    off+=30+nb.length+d.length;
   }
-  nextBomIdCounter += 1;
-  return 'b' + nextBomIdCounter;
+  const cdSize=cen.reduce((a,u)=>a+u.length,0);
+  const eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);eo.setUint32(12,cdSize,true);eo.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(eo.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-
-function allProductNames(){
-  const set = new Set();
-  bom.forEach(x => set.add(x.product));
-  Object.keys(steelArea).forEach(p => set.add(p));
-  return Array.from(set).sort();
+const xe=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+const colL=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+const FILLC=['FF2F5D8A','FFE8EDF3','FFC8ECD7','FFE2F0B8','FFFFE7A3','FFFFD0B0','FFF9C2C4','FFE7A3AE','FFC7DDF8']; // fill ids 2..10
+const FILLID={0:4,1:5,2:6,3:7,4:8,5:9,low:10};
+function buildXlsx(sheets,filterSheetIdx){
+  const xfs=[],xk=new Map();
+  const sid=o=>{if(!o)return 0;const k=JSON.stringify(o);if(!xk.has(k)){xk.set(k,xfs.length+1);xfs.push(o)}return xk.get(k)};
+  const sx=sheets.map(sh=>{
+    let rowsX='';
+    sh.rows.forEach((row,ri)=>{
+      let cx='';
+      row.cells.forEach((c,ci)=>{
+        if(c==null)return;
+        if(typeof c!=='object')c={v:c};
+        const ref=colL(ci)+(ri+1),st=c.s?` s="${sid(c.s)}"`:'';
+        if(c.f)cx+=`<c r="${ref}"${st}><f>${xe(c.f)}</f><v>${c.v}</v></c>`;
+        else if(c.v==null||c.v==='')cx+=`<c r="${ref}"${st}/>`;
+        else if(typeof c.v==='number')cx+=`<c r="${ref}"${st}><v>${c.v}</v></c>`;
+        else cx+=`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`;
+      });
+      rowsX+=`<row r="${ri+1}"${row.h?` ht="${row.h}" customHeight="1"`:''}>${cx}</row>`;
+    });
+    const cols=sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
+    const pane=sh.freeze?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':'';
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${rowsX}</sheetData>${sh.filter?`<autoFilter ref="${sh.filter}"/>`:''}${sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}</worksheet>`;
+  });
+  const fonts=['<font><sz val="11"/><name val="Tahoma"/></font>','<font><b/><sz val="11"/><name val="Tahoma"/></font>','<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font>','<font><b/><sz val="16"/><name val="Tahoma"/></font>','<font><i/><sz val="10"/><color rgb="FF5F6B7A"/><name val="Tahoma"/></font>'];
+  const fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>',...FILLC.map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`)];
+  const bd='<border><left style="thin"><color rgb="FFD0D5DD"/></left><right style="thin"><color rgb="FFD0D5DD"/></right><top style="thin"><color rgb="FFD0D5DD"/></top><bottom style="thin"><color rgb="FFD0D5DD"/></bottom><diagonal/></border>';
+  const xfX=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>',...xfs.map(o=>{
+    const al=(o.h||o.v||o.wrap)?`<alignment${o.h?` horizontal="${o.h}"`:''} vertical="${o.v||'center'}"${o.wrap?' wrapText="1"':''}/>`:'';
+    return `<xf numFmtId="${o.fmt||0}" fontId="${o.font||0}" fillId="${o.fill||0}" borderId="${o.border?1:0}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf>`})];
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/><numFmt numFmtId="165" formatCode="0.0"/></numFmts><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfX.length}">${xfX.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const wbX=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheets.map((sh,i)=>`<sheet name="${xe(sh.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${filterSheetIdx!=null?`<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="${filterSheetIdx}" hidden="1">'${xe(sheets[filterSheetIdx].name)}'!${sheets[filterSheetIdx].filter.replace(/([A-Z]+)(\d+)/g,'$$$1$$$2')}</definedName></definedNames>`:''}<calcPr fullCalcOnLoad="1"/></workbook>`;
+  const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const wbRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${rel}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+  const rootRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const files=[['[Content_Types].xml',ct],['_rels/.rels',rootRels],['xl/workbook.xml',wbX],['xl/_rels/workbook.xml.rels',wbRels],['xl/styles.xml',styles],...sx.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x])];
+  return zipStore(files.map(([name,t])=>({name,data:enc.encode(t)})));
 }
+const serial=d=>{const[y,m,dd]=d.split('-').map(Number);return Math.round(Date.UTC(y,m-1,dd)/86400000)+25569};
 
-/* ---------------- storage ---------------- */
-async function loadState(){
-  // materials
+async function exportXlsx(){
+  const msg=$('xmsg'),btns=[$('xl'),$('xl2')];
+  const say=t=>{msg.textContent=t;$('xmsg2').textContent=t};
+  if(!recs.length){say('ยังไม่มีข้อมูลให้ส่งออก');return}
+  let data=asc(recs);const rg=$('xrange').value;
+  if(rg!=='all'){const c=new Date();c.setDate(c.getDate()-(+rg-1));data=data.filter(r=>r.date>=ymd(c))}
+  if(!data.length){say('ไม่มีข้อมูลในช่วงที่เลือก ลองเลือก "ทั้งหมด"');return}
+  btns.forEach(b=>b.disabled=true);say('กำลังสร้างไฟล์ Excel…');
   try{
-    const res = await window.storage.get(MATERIALS_KEY, true);
-    if(res && res.value){
-      materials = JSON.parse(res.value);
-    } else {
-      throw new Error('no materials yet');
+    const dlp=claude.use('downloads');
+    const n=data.length,last=n+1;
+    const HDR={font:2,fill:2,border:1,h:'center',v:'center',wrap:1},HDRL={...HDR,h:'left'};
+    const CELL={border:1,v:'top',wrap:1},CEN={...CELL,h:'center'},LBL={...CELL,font:1};
+    const LV=(k,center)=>({...CELL,fill:FILLID[k],font:center?0:1,...(center?{h:'center'}:{})});
+    const SUB={font:1,fill:3,border:1};
+    const days=new Map();data.forEach(r=>{if(!days.has(r.date))days.set(r.date,[]);days.get(r.date).push(r)});
+
+    /* ชีต: บันทึกทั้งหมด */
+    const rec={name:'บันทึกทั้งหมด',cols:[8,13,9,11,16,17,15,32,30,42],merges:[],freeze:true,filter:'A1:J'+last,rows:[]};
+    rec.rows.push({h:34,cells:['ลำดับ','วันที่','เวลา','ช่วงวัน','ตัวบน (SYS) mmHg','ตัวล่าง (DIA) mmHg','ชีพจร ครั้ง/นาที','ระดับ (เกณฑ์ไทย)','ระดับ (AHA/ACC 2025)','หมายเหตุ'].map(v=>({v,s:HDR}))});
+    data.forEach((r,i)=>{
+      const th=classify(r,'th'),ah=classify(r,'aha');
+      rec.rows.push({cells:[{v:i+1,s:CEN},{v:serial(r.date),s:{...CEN,fmt:164}},{v:r.time,s:CEN},{v:r.period||'',s:CEN},{v:r.sys,s:CEN},{v:r.dia,s:CEN},{v:r.pul,s:CEN},
+        {v:th.n+(th.iso?' (เฉพาะตัวบน)':''),s:LV(th.k)},{v:ah.n+(ah.iso?' (เฉพาะตัวบน)':''),s:LV(ah.k)},{v:r.memo||'',s:CELL}]});
+    });
+
+    /* ชีต: สรุปรายวัน */
+    const day={name:'สรุปรายวัน',cols:[13,12,13,13,13,13,13,34],merges:[],freeze:true,rows:[]};
+    day.rows.push({h:34,cells:['วันที่','จำนวนครั้ง','ตัวบนเฉลี่ย','ตัวล่างเฉลี่ย','ชีพจรเฉลี่ย','ตัวบนสูงสุด','ตัวล่างสูงสุด','ระดับของค่าเฉลี่ย (เกณฑ์ไทย)'].map(v=>({v,s:HDR}))});
+    for(const [d,a] of days){
+      const as=avg(a,'sys'),ad=avg(a,'dia'),c=classify({sys:as,dia:ad},'th');
+      day.rows.push({cells:[{v:serial(d),s:{...CEN,fmt:164}},{v:a.length,s:CEN},{v:r1(as),s:CEN},{v:r1(ad),s:CEN},{v:r1(avg(a,'pul')),s:CEN},{v:Math.max(...a.map(r=>r.sys)),s:CEN},{v:Math.max(...a.map(r=>r.dia)),s:CEN},{v:c.n,s:LV(c.k)}]});
     }
-  }catch(e){
-    if(e && e.message === 'offline'){ /* อ่านไม่ได้ชั่วคราว: คงข้อมูลเดิมไว้ ห้ามเขียนทับด้วยค่าตั้งต้น */ }
-    else {
-    // first run: seed from SEED, then try to migrate legacy stock-only values
-    materials = JSON.parse(JSON.stringify(SEED.materials));
-    try{
-      const legacy = await window.storage.get(STORAGE_KEY, true);
-      if(legacy && legacy.value){
-        const saved = JSON.parse(legacy.value);
-        materials.forEach(m => {
-          if(saved[m.code]){
-            m.stock = saved[m.code].stock ?? m.stock;
-            m.min = saved[m.code].min ?? m.min;
-          }
-        });
+
+    /* ชีต: สรุป */
+    const sm={name:'สรุป',cols:[40,18,18,26],merges:[],rows:[]};
+    const add=(cells,h)=>{sm.rows.push({h,cells});return sm.rows.length};
+    const sec=t=>{const r=add([{v:t,s:HDRL},{s:HDRL},{s:HDRL},{s:HDRL}]);sm.merges.push(`A${r}:D${r}`)};
+    const put=(a,b)=>{const r=add([{v:a,s:LBL},{v:b,s:CELL},{s:CELL},{s:CELL}]);sm.merges.push(`B${r}:D${r}`)};
+    const t0=add([{v:'รายงานบันทึกความดันโลหิต',s:{font:3}}],28);sm.merges.push(`A${t0}:D${t0}`);
+    sec('ข้อมูลผู้ป่วย');
+    put('ชื่อ-นามสกุล',$('xname').value.trim()||'—');put('อายุ (ปี)',$('xage').value.trim()||'—');put('โรคประจำตัว / ยาที่ใช้อยู่',$('xmeds').value.trim()||'—');
+    put('วันที่ออกรายงาน',thDate(ymd(new Date())));
+    put('ช่วงข้อมูล',`${thDate(data[0].date)} ถึง ${thDate(data[n-1].date)}`);
+    put('จำนวนวันที่มีบันทึก',String(days.size));
+    sec('ค่าสถิติ (คำนวณด้วยสูตรจากชีต "บันทึกทั้งหมด")');
+    add(['รายการ','ตัวบน (SYS)','ตัวล่าง (DIA)','ชีพจร'].map(v=>({v,s:HDR})));
+    const rng=L=>`'บันทึกทั้งหมด'!${L}2:${L}${last}`;
+    const stat=(label,fn,calc,fmt)=>add([{v:label,s:LBL},...[['E','sys'],['F','dia'],['G','pul']].map(([L,k])=>({f:`${fn}(${rng(L)})`,v:calc(data.map(x=>x[k])),s:fmt?{...CEN,fmt}:CEN}))]);
+    stat('จำนวนครั้งที่วัด','COUNT',a=>a.length);
+    stat('ค่าเฉลี่ย','AVERAGE',a=>a.reduce((x,y)=>x+y,0)/a.length,165);
+    stat('ค่าสูงสุด','MAX',a=>Math.max(...a));
+    stat('ค่าต่ำสุด','MIN',a=>Math.min(...a));
+    for(const d of [7,30]){
+      const c=new Date();c.setDate(c.getDate()-(d-1));const a=data.filter(r=>r.date>=ymd(c));
+      add([{v:`ค่าเฉลี่ย ${d} วันล่าสุด (ถึงวันที่ออกรายงาน)`,s:LBL},{v:a.length?r1(avg(a,'sys')):'—',s:CEN},{v:a.length?r1(avg(a,'dia')):'—',s:CEN},{v:a.length?`${r1(avg(a,'pul'))}  (${a.length} ครั้ง)`:'—',s:CEN}]);
+    }
+    sec('จำนวนครั้งแต่ละระดับ');
+    add(['ระดับ','จำนวนครั้ง','สัดส่วน',''].map(v=>({v,s:HDR})));
+    const lvBlock=(gk,L)=>{
+      const sh=add([{v:'เกณฑ์: '+GL[gk].name,s:SUB},{s:SUB},{s:SUB},{s:SUB}]);sm.merges.push(`A${sh}:D${sh}`);
+      for(const d of [...GL[gk].levels.map(x=>({n:x.n,k:x.k})),{n:LOW.n,k:'low'}]){
+        const c=data.filter(x=>classify(x,gk).n===d.n).length,rn=sm.rows.length+1;
+        add([{v:d.n,s:LV(d.k)},{f:`COUNTIF(${rng(L)},"${d.n}*")`,v:c,s:CEN},{f:`B${rn}/COUNT(${rng('E')})`,v:c/n,s:{...CEN,fmt:9}},{s:CELL}]);
       }
-    }catch(e2){ /* no legacy data, keep defaults */ }
-    await persistMaterials();
-    }
-  }
+    };
+    lvBlock('th','H');lvBlock('aha','I');
+    add([]);
+    const nt=add([{v:'หมายเหตุ: ค่าทั้งหมดเป็นการวัดและจดบันทึกด้วยตนเอง ระดับที่แสดงเป็นการจัดกลุ่มตามเกณฑ์เพื่อประกอบการติดตาม ไม่ใช่การวินิจฉัย การวินิจฉัยและการรักษาให้เป็นไปตามดุลยพินิจของแพทย์',s:{font:4,wrap:1,v:'top'}}],48);sm.merges.push(`A${nt}:D${nt}`);
 
-  // cabinets
-  try{
-    const resC = await window.storage.get(CABS_KEY, true);
-    if(resC && resC.value){
-      const saved = JSON.parse(resC.value);
-      if(Array.isArray(saved.types)) CABINET_TYPES = saved.types;
-      if(saved.names) CABINET_NAMES = Object.assign(CABINET_NAMES, saved.names);
+    /* ชีต: เกณฑ์อ้างอิง */
+    const cr={name:'เกณฑ์อ้างอิง',cols:[44,18,22,6],merges:[],rows:[]};
+    const ca=(cells,h)=>{cr.rows.push({h,cells});return cr.rows.length};
+    for(const gk of ['th','aha']){
+      const r0=ca([{v:'เกณฑ์: '+GL[gk].name,s:{font:3}}],24);cr.merges.push(`A${r0}:D${r0}`);
+      ca(['ระดับ','ตัวบน (SYS)','ตัวล่าง (DIA)'].map(v=>({v,s:HDR})));
+      for(const L of GL[gk].levels)ca([{v:L.n,s:LV(L.k)},{v:L.s,s:CEN},{v:L.d,s:CEN}]);
+      for(const x of GL[gk].notes){const r=ca([{v:'• '+x,s:{font:4,wrap:1,v:'top'}}],x.length>75?30:16);cr.merges.push(`A${r}:D${r}`)}
+      ca([]);
     }
-  }catch(e){ /* no saved cabinets yet, keep defaults */ }
-  refreshCabinetSelects();
+    const o=ca([{v:'เกณฑ์อื่นที่ใช้ประกอบ',s:{font:1}}]);cr.merges.push(`A${o}:D${o}`);
+    ca([{v:'ความดันต่ำ (เกณฑ์ทั่วไป)',s:LV('low')},{v:'ตัวบน < 90',s:CEN},{v:'หรือ ตัวล่าง < 60',s:CEN}]);
+    ca([{v:'ชีพจรขณะพัก: ช้า',s:CELL},{v:'< 60 ครั้ง/นาที',s:CEN},{s:CELL}]);
+    ca([{v:'ชีพจรขณะพัก: ปกติ',s:CELL},{v:'60–100 ครั้ง/นาที',s:CEN},{s:CELL}]);
+    ca([{v:'ชีพจรขณะพัก: เร็ว',s:CELL},{v:'> 100 ครั้ง/นาที',s:CEN},{s:CELL}]);
 
-  // bom
-  try{
-    const res2 = await window.storage.get(BOM_KEY, true);
-    if(res2 && res2.value){
-      bom = JSON.parse(res2.value);
-      await applySeedQty();
-    } else {
-      throw new Error('no bom yet');
-    }
+    const blob=buildXlsx([sm,rec,day,cr],1);
+    const dl=await dlp;
+    if(!dl){say('มุมมองนี้ไม่อนุญาตให้บันทึกไฟล์ ลองเปิดอาร์ติแฟกต์นี้จากลิงก์ใน claude.ai โดยตรง (แท็บเบราว์เซอร์ใหม่)');return}
+    await dl.save({filename:`blood-pressure-${ymd(new Date())}.xlsx`,data:blob});
+    say(`สร้างไฟล์แล้ว (${n} บันทึก)`);
   }catch(e){
-    if(!(e && e.message === 'offline')){
-      bom = JSON.parse(JSON.stringify(SEED.bom));
-      await persistBom();
-    }
-  }
-
-  await pruneEmptyCabinets();
+    const code=e&&e.code;
+    if(code==='declined'){say('ยกเลิกการดาวน์โหลด')}
+    else{say('บันทึกไฟล์ไม่สำเร็จ (รหัส: '+(code||(e&&e.message)||'unknown')+') ลองเปิดอาร์ติแฟกต์นี้จากลิงก์ใน claude.ai โดยตรง (แท็บเบราว์เซอร์ใหม่)')}
+    console.error(e);
+  }finally{btns.forEach(b=>b.disabled=false)}
 }
+$('xl').addEventListener('click',exportXlsx);
+$('xl2').addEventListener('click',exportXlsx);
 
-// one-time: drop cabinet types that have no BOM rows from an already-saved cabinet list
-async function pruneEmptyCabinets(){
-  const VER = '2026-11-21-prune-empty-cabs';
-  let done = null;
-  try{ const r = await window.storage.get('elec_cabs_prunever', true); done = r && r.value; }catch(e){}
-  if(done === VER) return;
-  const used = new Set(bom.map(x => x.ctype));
-  const kept = CABINET_TYPES.filter(t => used.has(t));
-  if(kept.length && kept.length !== CABINET_TYPES.length){
-    CABINET_TYPES = kept;
-    await persistCabs();
-    refreshCabinetSelects();
-  }
-  try{ await window.storage.set('elec_cabs_prunever', VER, true); }catch(e){}
-}
-
-// one-time: fill qty = 0 in an already-saved BOM from the updated SEED (never overwrites non-zero values)
-async function applySeedQty(){
-  const VER = '2026-11-20-elec-qty';
-  let done = null;
-  try{ const r = await window.storage.get('elec_bom_seedver', true); done = r && r.value; }catch(e){}
-  if(done === VER) return;
-  const seedMap = {};
-  SEED.bom.forEach(s => { seedMap[s.ctype + '||' + s.material] = s.qty; });
-  let changed = false;
-  bom.forEach(b => {
-    const q = seedMap[(b.ctype||'') + '||' + b.material];
-    if(q && !(+b.qty > 0)){ b.qty = q; changed = true; }
-  });
-  if(changed) await persistBom();
-  try{ await window.storage.set('elec_bom_seedver', VER, true); }catch(e){}
-}
-
-async function persistMaterials(){
-  try{
-    await window.storage.set(MATERIALS_KEY, JSON.stringify(materials), true);
-    return true;
-  }catch(e){
-    return false;
-  }
-}
-
-async function persistBom(){
-  try{
-    await window.storage.set(BOM_KEY, JSON.stringify(bom), true);
-    usageCountCache = null;
-    return true;
-  }catch(e){
-    return false;
-  }
-}
-
-/* ---------------- material CRUD (add / edit / delete) ---------------- */
-let toastTimer=null;
-function showToast(msg){
-  let t=document.getElementById('toast');
-  if(!t){ t=document.createElement('div'); t.id='toast'; t.className='toast'; document.body.appendChild(t); }
-  t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
-}
-function mfRenderCabs(selected){
-  document.getElementById('mf-cabs').innerHTML = CABINET_TYPES.map((c,i) =>
-    `<label><input type="checkbox" value="${escapeAttr(c)}"${selected.includes(c)?' checked':''}>${escapeHtml(c)}</label>`).join('');
-}
-function mfSelectAll(on){
-  document.querySelectorAll('#mf-cabs input').forEach(i => i.checked = on);
-}
-function openMaterialForm(mode, code){
-  if(!canEdit) return;
-  const panel = document.getElementById('materialForm');
-  const title = document.getElementById('materialFormTitle');
-  document.getElementById('mf-error').textContent = '';
-  if(mode === 'edit'){
-    const m = byCode(code);
-    if(!m) return;
-    title.textContent = `แก้ไขวัสดุ: ${m.code}`;
-    document.getElementById('mf-origCode').value = m.code;
-    document.getElementById('mf-code').value = m.code;
-    document.getElementById('mf-name').value = m.name;
-    mfRenderCabs(Array.from(new Set(bom.filter(b => b.material === m.code).map(b => b.ctype))));
-  } else {
-    title.textContent = 'เพิ่มวัสดุใหม่';
-    document.getElementById('mf-origCode').value = '';
-    document.getElementById('mf-code').value = '';
-    document.getElementById('mf-name').value = '';
-    mfRenderCabs([]);
-  }
-  panel.classList.add('show');
-  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
-}
-
-function closeMaterialForm(){
-  document.getElementById('materialForm').classList.remove('show');
-}
-
-async function submitMaterialForm(){
-  if(!canEdit) return;
-  const origCode = document.getElementById('mf-origCode').value;
-  const code = document.getElementById('mf-code').value.trim();
-  const name = document.getElementById('mf-name').value.trim();
-  const cabs = Array.from(document.querySelectorAll('#mf-cabs input:checked')).map(i => i.value);
-  const errEl = document.getElementById('mf-error');
-
-  if(!code){ errEl.textContent = 'กรุณากรอกรหัสวัสดุ'; return; }
-  if(!name){ errEl.textContent = 'กรุณากรอกชื่อวัสดุ'; return; }
-  if(!cabs.length){ errEl.textContent = 'กรุณาเลือกตู้ที่ใช้อย่างน้อย 1 แบบ'; return; }
-
-  const dupe = materials.find(m => m.code === code && m.code !== origCode);
-  if(dupe){ errEl.textContent = `มีรหัสวัสดุ "${code}" อยู่แล้วในระบบ`; return; }
-
-  let unit = '';
-  if(origCode){
-    const m = byCode(origCode);
-    if(!m){ errEl.textContent = 'ไม่พบวัสดุที่จะแก้ไข'; return; }
-    if(origCode !== code){
-      bom.forEach(b => { if(b.material === origCode) b.material = code; });
-    }
-    m.code = code; m.name = name; unit = m.unit || '';
-  } else {
-    materials.push({code, name, unit});
-  }
-
-  // sync cabinets: drop unticked, add newly ticked
-  bom = bom.filter(b => b.material !== code || cabs.includes(b.ctype));
-  cabs.forEach(c => {
-    if(!bom.some(b => b.material === code && b.ctype === c)){
-      bom.push({id: nextBomId(), product: `ตู้ ${c}`, ctype: c, material: code, unit});
-    }
-  });
-
-  const okAdd = (await persistMaterials()) & (await persistBom());
-  if(!okAdd){ errEl.textContent = 'บันทึกขึ้นเซิร์ฟเวอร์ไม่สำเร็จ คนอื่นจะยังไม่เห็น (ลองล็อกอิน Admin ใหม่)'; return; }
-  closeMaterialForm();
-  renderMaterialList();
-  renderHome();
-  if(currentCode === origCode && origCode) selectMaterial(code);
-  showToast(origCode ? 'บันทึกการแก้ไขแล้ว' : 'เพิ่มวัสดุแล้ว');
-}
-
-async function deleteMaterial(code){
-  if(!canEdit) return;
-  const m = byCode(code);
-  if(!m) return;
-  const usedIn = bom.filter(b => b.material === code).length;
-  const msg = usedIn
-    ? `ลบวัสดุ "${code}" ใช่หรือไม่? วัสดุนี้ถูกใช้อยู่ใน ${usedIn} ตู้ ซึ่งจะถูกลบไปด้วย (มีผลกับทุกคนที่ใช้เครื่องมือนี้)`
-    : `ลบวัสดุ "${code}" ใช่หรือไม่? (มีผลกับทุกคนที่ใช้เครื่องมือนี้)`;
-  if(!(await askConfirm(msg))) return;
-
-  materials = materials.filter(x => x.code !== code);
-  bom = bom.filter(x => x.material !== code);
-  const okDel = (await persistMaterials()) & (await persistBom());
-  if(!okDel){ showToast('ลบไม่สำเร็จ บันทึกขึ้นเซิร์ฟเวอร์ไม่ได้ (ลองล็อกอิน Admin ใหม่)'); await refreshLatest(); return; }
-
-  if(currentCode === code){
-    currentCode = null;
-    document.getElementById('result').classList.remove('show');
-    searchInput.value = '';
-  }
-  renderMaterialList();
-  renderHome();
-  showToast('ลบวัสดุแล้ว');
-}
-
-/* ---------------- usage / BOM CRUD (add / edit / delete a "ตู้") ---------------- */
-function openUsageForm(id){
-  const panel = document.getElementById('usageForm');
-  document.getElementById('uf-error').textContent = '';
-  const dl = document.getElementById('uf-product-list');
-  dl.innerHTML = allProductNames().map(p => `<option value="${escapeAttr(p)}"></option>`).join('');
-
-  document.getElementById('uf-ctype').innerHTML = CABINET_TYPES.map(t => `<option>${escapeHtml(t)}</option>`).join('');
-  if(id){
-    const row = bom.find(x => x.id === id);
-    if(!row) return;
-    document.getElementById('uf-ctype').value = row.ctype || CABINET_TYPES[0];
-    document.getElementById('uf-id').value = row.id;
-    document.getElementById('uf-product').value = row.product;
-  } else {
-    document.getElementById('uf-id').value = '';
-    document.getElementById('uf-ctype').value = CABINET_TYPES[0];
-    document.getElementById('uf-product').value = '';
-  }
-  panel.classList.add('show');
-  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
-}
-
-function closeUsageForm(){
-  document.getElementById('usageForm').classList.remove('show');
-}
-
-async function submitUsageForm(){
-  const id = document.getElementById('uf-id').value;
-  const product = document.getElementById('uf-product').value.trim();
-  const ctype = document.getElementById('uf-ctype').value;
-  const errEl = document.getElementById('uf-error');
-
-  if(!product){ errEl.textContent = 'กรุณากรอกชื่อตู้ (Product)'; return; }
-  if(!currentCode){ errEl.textContent = 'ไม่พบวัสดุที่กำลังเลือกอยู่'; return; }
-
-  if(id){
-    const row = bom.find(x => x.id === id);
-    if(!row){ errEl.textContent = 'ไม่พบรายการที่จะแก้ไข'; return; }
-    row.product = product; row.ctype = ctype;
-  } else {
-    bom.push({id: nextBomId(), product, ctype, material: currentCode});
-  }
-
-  if(!(await persistBom())){ errEl.textContent = 'บันทึกขึ้นเซิร์ฟเวอร์ไม่สำเร็จ (ลองล็อกอิน Admin ใหม่)'; return; }
-  closeUsageForm();
-  renderResult(currentCode);
-  renderMaterialList();
-  renderHome();
-  showToast('บันทึกแล้ว');
-}
-
-async function deleteUsageRow(id){
-  if(!canEdit) return;
-  const row = bom.find(x => x.id === id);
-  if(!row) return;
-  if(!(await askConfirm(`ลบการใช้วัสดุนี้ในตู้ "${row.product}" ใช่หรือไม่? (มีผลกับทุกคนที่ใช้เครื่องมือนี้)`))) return;
-  bom = bom.filter(x => x.id !== id);
-  if(!(await persistBom())){ showToast('ลบไม่สำเร็จ บันทึกขึ้นเซิร์ฟเวอร์ไม่ได้ (ลองล็อกอิน Admin ใหม่)'); await refreshLatest(); return; }
-  if(currentCode) renderResult(currentCode);
-  renderMaterialList();
-  renderHome();
-  showToast('ลบแล้ว');
-}
-
-let usageQtySaveTimer = {};
-function onUsageQtyEdit(id, value){
-  const row = bom.find(x => x.id === id);
-  if(!row) return;
-  row.qty = +value || 0;
-  clearTimeout(usageQtySaveTimer[id]);
-  usageQtySaveTimer[id] = setTimeout(async () => {
-    await persistBom();
-    if(currentCode) renderResult(currentCode);
-  }, 500);
-}
-
-/* ---------------- material usage (mirrors original BOM checker logic) ---------------- */
-function materialUsage(code){
-  let rows = bom.filter(x => x.material === code).map(x => ({id:x.id, product:x.product, need:x.qty, unit:x.unit, ctype:x.ctype||'', editable:true}));
-  if(false){
-    Object.keys(steelArea).forEach(p => {
-      let totalArea = Object.values(steelArea[p]).reduce((s,a) => s + (a||0), 0);
-      let need = totalArea * 2 * (settings.paintLossFactor||1) / (settings.paintCoverage||1);
-      if(need > 0) rows.push({id:null, product:p, need, unit:'kg', editable:false});
-    });
-  }
-  return rows;
-}
-
-/* ---------------- search ---------------- */
-let currentCode = null;
-let selectedCab = null;
-let canEdit = true;
-let activeSuggestionIdx = -1;
-let currentSuggestions = [];
-
-const searchInput = document.getElementById('searchInput');
-const suggBox = document.getElementById('suggestions');
-
-searchInput.addEventListener('input', () => {
-  const q = searchInput.value.trim().toLowerCase();
-  activeSuggestionIdx = -1;
-  if(!q){ suggBox.classList.remove('show'); suggBox.innerHTML=''; return; }
-  currentSuggestions = materials.filter(m =>
-    m.code.toLowerCase().includes(q) || m.name.toLowerCase().includes(q)
-  ).slice(0, 8);
-  renderSuggestions();
-});
-
-searchInput.addEventListener('keydown', (e) => {
-  if(!currentSuggestions.length) return;
-  if(e.key === 'ArrowDown'){
-    e.preventDefault();
-    activeSuggestionIdx = Math.min(activeSuggestionIdx+1, currentSuggestions.length-1);
-    renderSuggestions();
-  } else if(e.key === 'ArrowUp'){
-    e.preventDefault();
-    activeSuggestionIdx = Math.max(activeSuggestionIdx-1, 0);
-    renderSuggestions();
-  } else if(e.key === 'Enter'){
-    e.preventDefault();
-    const pick = currentSuggestions[activeSuggestionIdx >= 0 ? activeSuggestionIdx : 0];
-    if(pick) selectMaterial(pick.code);
-  } else if(e.key === 'Escape'){
-    suggBox.classList.remove('show');
-  }
-});
-
-document.getElementById('homeSearch').addEventListener('input', e => {
-  const v = e.target.value; if(!v.trim()) return;
-  e.target.value = '';
-  showTab('search', document.querySelector('.tabbtn[data-tab="search"]'));
-  searchInput.value = v; searchInput.focus();
-  searchInput.dispatchEvent(new Event('input'));
-});
-
-function renderSuggestions(){
-  if(!currentSuggestions.length){ suggBox.classList.remove('show'); suggBox.innerHTML=''; return; }
-  suggBox.innerHTML = currentSuggestions.map((m, i) => {
-    return `<div class="sugg-item ${i===activeSuggestionIdx?'active':''}" data-code="${escapeAttr(m.code)}">
-      ${photoHtml(m.code)}<span class="sugg-name">${escapeHtml(m.name)}</span>
-      <span class="sugg-code">${escapeHtml(m.code)}</span>
-    </div>`;
-  }).join('');
-  suggBox.classList.add('show');
-  suggBox.querySelectorAll('.sugg-item').forEach(el => {
-    el.addEventListener('click', () => selectMaterial(el.dataset.code));
-  });
-}
-
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'&quot;'); }
-
-document.addEventListener('click', (e) => {
-  if(!e.target.closest('.search-row') && !e.target.closest('#suggestions')){
-    suggBox.classList.remove('show');
-  }
-});
-
-function selectMaterial(code){
-  selectedCab = null;
-  document.getElementById('cabResult').innerHTML = '';
-  renderSearchCabChips();
-  currentCode = code;
-  searchInput.value = code;
-  suggBox.classList.remove('show');
-  renderResult(code);
-}
-
-/* ---------------- search by cabinet ---------------- */
-function renderSearchCabChips(){
-  document.getElementById('searchCabChips').innerHTML = CABINET_TYPES.map(c =>
-    `<button type="button" class="chip${selectedCab===c?' on':''}" data-cab="${escapeAttr(c)}">${escapeHtml(c)}</button>`).join('');
-  document.querySelectorAll('#searchCabChips .chip').forEach(b => b.addEventListener('click', () => pickCabinet(b.dataset.cab)));
-}
-function pickCabinet(c){
-  selectedCab = c; currentCode = null;
-  searchInput.value = ''; suggBox.classList.remove('show');
-  document.getElementById('result').classList.remove('show');
-  const codes = Array.from(new Set(bom.filter(b => b.ctype === c).map(b => b.material)));
-  const list = codes.map(cd => byCode(cd)).filter(Boolean);
-  document.getElementById('cabResult').innerHTML = `
-    <div class="spec">${cabPhotoHtml(c)}<div class="spec-title">${escapeHtml(CABINET_NAMES[c] || c)}</div>
-      <div class="spec-name mono">${escapeHtml(c)}</div>
-      <div class="spec-meta"><span class="badge type">ใช้วัสดุไฟฟ้า ${list.length} รายการ</span></div><button type="button" class="btn small primary" id="cabExportBtn" style="margin-top:12px">⬇️ ส่งออก Excel</button>${photoTools(cabKey(c))}</div>
-    <div class="cab-result-list">${list.map(m => `<button type="button" data-code="${escapeAttr(m.code)}">${photoHtml(m.code)}<span class="nm">${escapeHtml(m.name)}</span><span class="cd">${escapeHtml(m.code)}</span></button>`).join('') || '<div class="empty-note">ยังไม่มีวัสดุไฟฟ้าของตู้นี้</div>'}</div>`;
-  document.getElementById('cabExportBtn').addEventListener('click', () => exportExcel(list, c));
-  document.querySelectorAll('#cabResult .cab-result-list button').forEach(b => b.addEventListener('click', () => selectMaterial(b.dataset.code)));
-  renderSearchCabChips();
-  document.getElementById('cabResult').scrollIntoView({behavior:'smooth', block:'nearest'});
-}
-
-/* ---------------- render result ---------------- */
-function renderResult(code){
-  const m = byCode(code);
-  const resultEl = document.getElementById('result');
-  if(!m){ resultEl.classList.remove('show'); return; }
-
-  document.getElementById('specCard').innerHTML = `
-    <div class="spec-top">
-      <div>
-        <div class="spec-title">${escapeHtml(m.name)}</div>
-        <div class="spec-name mono">${escapeHtml(m.code)}</div>
-      </div>
-    </div>
-    <div class="spec-meta">
-      <span class="badge type">หน่วย: ${escapeHtml(m.unit||'-')}</span>
-    </div>
-    ${photoHtml(m.code,'big')}
-    ${photoTools(photoCode(m.code))}
-  `;
-
-  const usage = materialUsage(code);
-  document.getElementById('usageCount').textContent = usage.length ? `${usage.length} ตู้` : '';
-
-  const wrap = document.getElementById('usageTableWrap');
-  if(!usage.length){
-    wrap.innerHTML = `<div class="empty-note spec">วัสดุนี้ยังไม่ถูกใช้ใน BOM ของตู้ใด</div>`;
-  } else {
-    wrap.innerHTML = `<table class="utable">
-      <thead><tr><th>ตู้ (Product)</th><th>ประเภทตู้</th><th class="uactions">จัดการ</th></tr></thead>
-      <tbody>${usage.map(u => {
-        const actionsCell = u.editable
-          ? `<button class="btn small danger-outline" onclick="deleteUsageRow('${escapeAttr(u.id)}')">ลบ</button>`
-          : `<span style="color:var(--ink-soft);font-size:11px">คำนวณอัตโนมัติ</span>`;
-        return `<tr>
-          <td class="pname">${escapeHtml(u.product)}</td>
-          <td><span class="badge type">${escapeHtml(u.ctype||'-')}</span></td>
-          <td class="uactions">${actionsCell}</td>
-        </tr>`;
-      }).join('')}</tbody>
-    </table>`;
-  }
-
-  resultEl.classList.add('show');
-}
-
-/* ---------------- tabs ---------------- */
-function showTab(id, btn){
-  document.querySelectorAll('.tabpanel').forEach(p => p.classList.remove('active'));
-  document.getElementById('tab-'+id).classList.add('active');
-  document.querySelectorAll('.tabbtn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  if(id === 'list') renderMaterialList();
-  if(id === 'home') renderHome();
-}
-
-/* ---------------- cabinets: add new ---------------- */
-async function persistCabs(){
-  try{
-    await window.storage.set(CABS_KEY, JSON.stringify({types: CABINET_TYPES, names: CABINET_NAMES}), true);
-    return true;
-  }catch(e){ return false; }
-}
-function refreshCabinetSelects(){
-  const sel = document.getElementById('listCabinetFilter');
-  const cur = sel.value;
-  sel.innerHTML = '<option value="">ทุกประเภทตู้</option>' + CABINET_TYPES.map(t => `<option>${escapeHtml(t)}</option>`).join('');
-  sel.value = CABINET_TYPES.includes(cur) ? cur : '';
-  renderSearchCabChips();
-}
-function openCabForm(){
-  document.getElementById('cf-code').value = '';
-  document.getElementById('cf-name').value = '';
-  document.getElementById('cf-error').textContent = '';
-  const p = document.getElementById('cabForm');
-  p.classList.add('show');
-  p.scrollIntoView({behavior:'smooth', block:'nearest'});
-  document.getElementById('cf-code').focus();
-}
-function closeCabForm(){ document.getElementById('cabForm').classList.remove('show'); }
-async function submitCabForm(){
-  if(!canEdit) return;
-  const code = document.getElementById('cf-code').value.trim();
-  const name = document.getElementById('cf-name').value.trim();
-  const err = document.getElementById('cf-error');
-  if(!code){ err.textContent = 'กรุณากรอกรหัสรุ่นตู้'; return; }
-  if(CABINET_TYPES.some(t => t.toLowerCase() === code.toLowerCase())){
-    err.textContent = `มีตู้รหัส "${code}" อยู่แล้วในระบบ`; return;
-  }
-  CABINET_TYPES.push(code);
-  CABINET_NAMES[code] = name || code;
-  await persistCabs();
-  refreshCabinetSelects();
-  closeCabForm();
-  renderHome();
-  showToast('เพิ่มตู้แล้ว');
-}
-
-/* ---------------- home: cabinets overview ---------------- */
-let CABINET_NAMES = {
-  'BOX-IN':'กล่อง Std Box (ภายในอาคาร)','BOX-OUT':'กล่อง Std Box (ภายนอกอาคาร)','BS-D':'ตู้ Busbar (BS-D)',
-  'MDB-IN':'ตู้ MDB ภายในอาคาร',
-  'PNL-IN-800x1800':'แผงตู้ภายใน 800x1800','PNL-IN-900x2000':'แผงตู้ภายใน 900x2000',
-  'PNL-OUT-800x1650':'แผงตู้ภายนอก 800x1650','PNL-OUT-800x1900':'แผงตู้ภายนอก 800x1900'
-};
-function cabinetMaterialCount(code){
-  return new Set(bom.filter(b => b.ctype === code).map(b => b.material)).size;
-}
-function renderHome(){
-  const counts = CABINET_TYPES.map(c => cabinetMaterialCount(c));
-  document.getElementById('homeStats').innerHTML = `
-    <div class="stat"><div class="n">${CABINET_TYPES.length}</div><div class="l">ประเภทตู้ทั้งหมด</div></div>
-    <div class="stat"><div class="n">${counts.filter(n => n > 0).length}</div><div class="l">ตู้ที่มีวัสดุไฟฟ้า</div></div>
-    <div class="stat"><div class="n">${materials.length}</div><div class="l">วัสดุไฟฟ้าทั้งหมด</div></div>`;
-  document.getElementById('cabGrid').innerHTML = CABINET_TYPES.map((c, i) => `
-    <div class="cab-wrap"><button type="button" class="cab-card" data-cab="${escapeAttr(c)}">
-      ${cabPhotoHtml(c)}
-      <div class="cc-code">${escapeHtml(c)}</div>
-      <div class="cc-name">${escapeHtml(CABINET_NAMES[c] || c)}</div>
-      <span class="cc-count${counts[i] ? '' : ' none'}">${counts[i] ? 'วัสดุไฟฟ้า ' + counts[i] + ' รายการ' : 'ยังไม่มีวัสดุไฟฟ้า'}</span>
-    </button></div>`).join('');
-  document.querySelectorAll('#cabGrid .cab-card').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.getElementById('listCabinetFilter').value = btn.dataset.cab;
-      showTab('list', document.querySelector('.tabbtn[data-tab="list"]'));
-    });
-  });
-}
-
-/* ---------------- all-materials list ---------------- */
-let usageCountCache = null;
-let listSort = {key:null, dir:1};
-const NUMERIC_SORT_KEYS = ['count'];
-
-function usageCountFor(code){
-  if(!usageCountCache){
-    usageCountCache = {};
-    bom.forEach(x => { usageCountCache[x.material] = (usageCountCache[x.material]||0) + 1; });
-    // paint counts as used wherever steelArea produces a positive need
-    let paintCount = 0;
-    Object.keys(steelArea).forEach(p => {
-      let totalArea = Object.values(steelArea[p]).reduce((s,a) => s + (a||0), 0);
-      let need = totalArea * 2 * (settings.paintLossFactor||1) / (settings.paintCoverage||1);
-      if(need > 0) paintCount++;
-    });
-    if(paintCount > 0) usageCountCache['PAINT-GENERIC'] = paintCount;
-  }
-  return usageCountCache[code] || 0;
-}
-
-function sortRows(rows){
-  if(!listSort.key) return rows;
-  const key = listSort.key;
-  const dir = listSort.dir;
-  const sorted = rows.slice().sort((a, b) => {
-    let av, bv;
-    if(key === 'count'){
-      av = usageCountFor(a.code); bv = usageCountFor(b.code);
-    } else if(NUMERIC_SORT_KEYS.includes(key)){
-      av = +a[key] || 0; bv = +b[key] || 0;
-    } else {
-      av = String(a[key]||'').toLowerCase(); bv = String(b[key]||'').toLowerCase();
-    }
-    if(av < bv) return -1*dir;
-    if(av > bv) return 1*dir;
-    return 0;
-  });
-  return sorted;
-}
-
-function updateSortHeaders(){
-  document.querySelectorAll('.mtable thead th').forEach(th => {
-    const key = th.dataset.sort;
-    const arrow = th.querySelector('.sort-arrow');
-    if(!key || !arrow) return; // non-sortable column, e.g. actions header
-    if(key === listSort.key){
-      th.classList.add('sorted');
-      arrow.textContent = listSort.dir === 1 ? '▲' : '▼';
-    } else {
-      th.classList.remove('sorted');
-      arrow.textContent = '';
-    }
-  });
-}
-
-document.querySelectorAll('.mtable thead th').forEach(th => {
-  if(!th.dataset.sort) return; // skip non-sortable columns, e.g. actions header
-  th.addEventListener('click', () => {
-    const key = th.dataset.sort;
-    if(listSort.key === key){
-      listSort.dir *= -1;
-    } else {
-      listSort.key = key;
-      // numeric columns default to descending (มาก -> น้อย), text columns default ascending
-      listSort.dir = NUMERIC_SORT_KEYS.includes(key) ? -1 : 1;
-    }
-    renderMaterialList();
-  });
-});
-
-function filteredMaterials(){
-  const q = (document.getElementById('listSearch').value||'').trim().toLowerCase();
-  const cabF = document.getElementById('listCabinetFilter').value;
-  return sortRows(materials.filter(m => {
-    if(cabF && !bom.some(b => b.material === m.code && b.ctype === cabF)) return false;
-    if(q && !(m.code.toLowerCase().includes(q) || m.name.toLowerCase().includes(q))) return false;
-    return true;
-  }));
-}
-
-/* ---------------- export to Excel (CSV) ---------------- */
-function csvCell(v){
-  let t = String(v ?? '');
-  if(/^[=+\-@\t\r]/.test(t)) t = "'" + t;   // กัน Excel ตีความเป็นสูตร
-  return '"' + t.replace(/"/g, '""') + '"';
-}
-function exportExcel(list, cab){
-  if(!list.length){ showToast('ไม่มีรายการให้ส่งออก'); return; }
-  const out = [['รหัสตู้','ชื่อประเภทตู้','ตู้ (Product)','รหัสวัสดุ','ชื่อวัสดุ','จำนวน','หน่วย']];
-  const add = (c, b, m) => out.push([c, c ? (CABINET_NAMES[c] || c) : '', b ? b.product : '', m.code, m.name, b ? (b.qty ?? '') : '', (b && b.unit) || m.unit || '']);
-  const used = new Set();
-  const types = cab ? [cab] : Array.from(new Set([...CABINET_TYPES, ...bom.map(b => b.ctype || '')]));
-  types.forEach(c => list.forEach(m => {
-    bom.filter(b => b.material === m.code && (b.ctype || '') === c).forEach(b => { add(c, b, m); used.add(m.code); });
-  }));
-  if(!cab) list.filter(m => !used.has(m.code)).forEach(m => add('', null, m));
-  // ใส่ BOM (\uFEFF) เพื่อให้ Excel อ่านภาษาไทยถูกต้อง
-  const blob = new Blob(['\uFEFF' + out.map(r => r.map(csvCell).join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'});
-  const d = new Date(), p = n => String(n).padStart(2,'0');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `วัสดุ_${(cab || 'ทุกตู้').replace(/[\\/:*?"<>|]/g,'-')}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  showToast(`ส่งออกแล้ว ${out.length - 1} แถว`);
-}
-function exportList(){ exportExcel(filteredMaterials(), document.getElementById('listCabinetFilter').value); }
-
-function renderMaterialList(){
-  const cabF = document.getElementById('listCabinetFilter').value;
-  const rows = filteredMaterials();
-  updateSortHeaders();
-
-  let head = document.getElementById('listCabHead');
-  if(!head){
-    head = document.createElement('div'); head.id = 'listCabHead';
-    document.getElementById('listBody').before(head);
-  }
-  head.innerHTML = cabF ? `<div class="spec" style="margin-bottom:10px"><div class="spec-title">${escapeHtml(CABINET_NAMES[cabF] || cabF)}</div>${cabPhotoHtml(cabF)}${photoTools(cabKey(cabF))}</div>` : '';
-
-  document.getElementById('listSummary').textContent = `แสดง ${rows.length} จาก ${materials.length} รายการ`;
-
-  document.getElementById('listBody').innerHTML = rows.map(m => {
-    const count = usageCountFor(m.code);
-    return `<div class="mrow" tabindex="0" data-code="${escapeAttr(m.code)}">
-      ${photoHtml(m.code)}
-      <div class="mmain">
-        <div class="mname2">${escapeHtml(m.name)}</div>
-        <div class="mmeta">
-          <span class="mcode2">${escapeHtml(m.code)}</span>
-          <span class="chip">${escapeHtml(m.unit||'-')}</span>
-          <span class="chip use">ใช้ใน ${count} ตู้</span>
-        </div>
-      </div>
-      <div class="mactions2">
-        <button class="btn small" data-action="edit" data-code="${escapeAttr(m.code)}">แก้ไข</button>
-        <button class="btn small danger-outline" data-action="delete" data-code="${escapeAttr(m.code)}">ลบ</button>
-      </div>
-    </div>`;
-  }).join('') || `<div class="empty-note" style="padding:18px">ไม่พบวัสดุที่ตรงกับเงื่อนไข</div>`;
-
-  document.querySelectorAll('#listBody button[data-action]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const code = btn.dataset.code;
-      if(btn.dataset.action === 'edit') openMaterialForm('edit', code);
-      else deleteMaterial(code);
-    });
-  });
-
-  document.querySelectorAll('#listBody .mrow[data-code]').forEach(tr => {
-    tr.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target === tr) tr.click(); });
-    tr.addEventListener('click', () => {
-      const code = tr.dataset.code;
-      showTab('search', document.querySelector('.tabbtn[data-tab="search"]'));
-      selectMaterial(code);
-    });
-  });
-}
-
-document.getElementById('listSearch').addEventListener('input', renderMaterialList);
-document.getElementById('listSortSel').addEventListener('change', (e) => {
-  const v = e.target.value;
-  if(!v){ listSort = {key:null, dir:1}; }
-  else { const [k,d] = v.split('|'); listSort = {key:k, dir:+d}; }
-  renderMaterialList();
-});
-refreshCabinetSelects();
-document.getElementById('listCabinetFilter').addEventListener('change', renderMaterialList);
-
-/* ---------------- auth ---------------- */
-const SESSION_KEY = 'elec_session_v1';
-let session = null, failCount = 0, lockUntil = 0;
-
-function lgErr(m){ document.getElementById('lg-err').textContent = m || ''; }
-function lgTab(p){
-  document.querySelectorAll('.lg-tab').forEach(b=>b.classList.toggle('active', b.dataset.p===p));
-  document.querySelectorAll('#loginGate .lg-pane').forEach(x=>x.classList.toggle('active', x.id==='lg-'+p));
-  lgErr('');
-  setTimeout(()=>document.getElementById(p==='admin'?'lg-user':'lg-gname').focus(),30);
-}
-function togglePw(id,btn){ const i=document.getElementById(id); i.type = i.type==='password'?'text':'password'; }
-function saveSession(){ try{ sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); }catch(e){} }
-
-function enterApp(){
-  canEdit = session.role === 'admin';
-  applyPermission();
-  document.body.classList.remove('locked');
-  document.getElementById('loginGate').classList.remove('show');
-  const chip = document.getElementById('whoChip');
-  chip.style.display=''; chip.classList.toggle('admin', canEdit);
-  chip.textContent = canEdit ? '🔐 Admin' : '👷 ' + (session.name || 'พนักงาน');
-  document.getElementById('logoutBtn').style.display='';
-  document.getElementById('pwBtn').style.display = canEdit ? '' : 'none';
-  renderHome(); renderMaterialList();
-  if(currentCode && byCode(currentCode)) renderResult(currentCode);
-}
-let bsodTimer = null;
-function showBsod(){
-  setTimeout(() => {
-  const b = document.getElementById('bsod');
-  document.activeElement.blur();
-  b.classList.add('show'); b.focus();
-  clearTimeout(bsodTimer); bsodTimer = setTimeout(hideBsod, 10000);
-  }, 0);
-}
-function hideBsod(){ document.getElementById('bsod').classList.remove('show'); clearTimeout(bsodTimer); }
-document.getElementById('bsod').addEventListener('click', hideBsod);
-document.addEventListener('keydown', e => {
-  // e.repeat: ไม่ให้การกด Enter ตอนล็อคอินค้างไว้ปิดจอทันที
-  if(!e.repeat && document.getElementById('bsod').classList.contains('show')){ e.preventDefault(); hideBsod(); }
-});
-
-function loginGuest(){
-  const name = document.getElementById('lg-gname').value.trim().slice(0,40);
-  session = {role:'guest', name}; saveSession(); lgErr(''); enterApp(); showBsod();
-}
-async function sbPasswordGrant(email, password){
-  const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
-    method:'POST', headers:{apikey: SB_KEY, 'Content-Type':'application/json'},
-    body: JSON.stringify({email, password})
-  });
-  if(!r.ok) return null;
-  return await r.json();
-}
-async function loginAdmin(){
-  const now = Date.now();
-  if(now < lockUntil){ lgErr('ลองผิดหลายครั้ง กรุณารอ ' + Math.ceil((lockUntil-now)/1000) + ' วินาที'); return; }
-  const u = document.getElementById('lg-user').value.trim();
-  const p = document.getElementById('lg-pass').value;
-  if(!u || !p){ lgErr('กรุณากรอกอีเมลและรหัสผ่าน'); return; }
-  let d = null;
-  try{ d = await sbPasswordGrant(u, p); }catch(e){ lgErr('เชื่อมต่อ Supabase ไม่ได้'); return; }
-  if(d && d.access_token){
-    failCount = 0; document.getElementById('lg-pass').value='';
-    session = {role:'admin', name:'Admin'};
-    sbSetSession(d, u);
-    saveSession(); lgErr(''); enterApp(); showBsod();
-    refreshLatest();
-  } else {
-    failCount++;
-    if(failCount >= 5){ lockUntil = Date.now() + 30000; failCount = 0; lgErr('ลองผิดครบ 5 ครั้ง ล็อคชั่วคราว 30 วินาที'); }
-    else lgErr('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
-  }
-}
-function sessionExpired(){
-  if(!session || session.role !== 'admin') return;
-  logout(); lgTab('admin'); lgErr('เซสชันหมดอายุ กรุณาล็อกอินใหม่');
-}
-function logout(){
-  try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
-  sbSession = null; session = null; canEdit = false; applyPermission();
-  ['whoChip','logoutBtn','pwBtn'].forEach(id=>document.getElementById(id).style.display='none');
-  document.querySelectorAll('.form-panel.show').forEach(f=>f.classList.remove('show'));
-  document.body.classList.add('locked');
-  document.getElementById('loginGate').classList.add('show');
-  lgTab('guest');
-}
-function openPwModal(){ if(!canEdit) return; ['pw-old','pw-new','pw-new2'].forEach(i=>document.getElementById(i).value=''); document.getElementById('pw-err').textContent=''; document.getElementById('pwModal').classList.add('show'); }
-function closePwModal(){ document.getElementById('pwModal').classList.remove('show'); }
-async function submitPw(){
-  const e = document.getElementById('pw-err');
-  const o = document.getElementById('pw-old').value, n = document.getElementById('pw-new').value, n2 = document.getElementById('pw-new2').value;
-  if(!canEdit || !sbSession) return;
-  let d = null;
-  try{ d = await sbPasswordGrant(sbSession.email, o); }catch(x){}
-  if(!d || !d.access_token){ e.textContent='รหัสผ่านปัจจุบันไม่ถูกต้อง'; return; }
-  if(n.length < 8){ e.textContent='รหัสผ่านใหม่ต้องยาวอย่างน้อย 8 ตัวอักษร'; return; }
-  if(n !== n2){ e.textContent='รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน'; return; }
-  sbSetSession(d);
-  try{
-    const r = await fetch(`${SB_URL}/auth/v1/user`, {
-      method:'PUT', headers:{...(await sbHeaders()), 'Content-Type':'application/json'},
-      body: JSON.stringify({password: n})
-    });
-    if(!r.ok){ const j = await r.json().catch(()=>({})); e.textContent = j.msg || j.message || 'เปลี่ยนรหัสผ่านไม่สำเร็จ'; return; }
-  }catch(x){ e.textContent='เชื่อมต่อ Supabase ไม่ได้'; return; }
-  closePwModal(); showToast('เปลี่ยนรหัสผ่านเรียบร้อย');
-}
-function applyPermission(){ document.body.classList.toggle('readonly', !canEdit); }
-
-function anyFormOpen(){ return !!document.querySelector('.form-panel.show'); }
-async function refreshLatest(){
-  if(anyFormOpen()) return;
-  await loadState();
-  await loadMyPhotos();
-  refreshCabinetSelects();
-  renderHome();
-  renderMaterialList();
-  if(currentCode && byCode(currentCode)) renderResult(currentCode);
-}
-
-(async function init(){
-  canEdit = false; applyPermission();
-  try{ const s0 = JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); if(s0 && s0.role==='admin' && s0.auth && s0.auth.refresh_token) sbSession = s0.auth; }catch(e){}
-  await loadState();
-  await loadMyPhotos();
-  refreshCabinetSelects();
-  renderHome();
-  renderMaterialList();
-  loadPhotos();
-  document.getElementById('lg-pass').addEventListener('keydown', ev=>{ if(ev.key==='Enter') loginAdmin(); });
-  document.getElementById('lg-user').addEventListener('keydown', ev=>{ if(ev.key==='Enter') loginAdmin(); });
-  document.getElementById('lg-gname').addEventListener('keydown', ev=>{ if(ev.key==='Enter') loginGuest(); });
-  // restore session (this tab only)
-  try{ const s = JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); if(s && ((s.role==='admin' && s.auth && sbSession) || s.role==='guest')){ session = s; enterApp(); } }catch(e){}
-  document.addEventListener('visibilitychange', () => { if(!document.hidden) refreshLatest(); });
-  setInterval(() => { if(!document.hidden) refreshLatest(); }, 30000);
-})();
+loadPrefs();syncCtl();resetWhen();initBackend();showTab(location.hash.slice(1));
 </script>
-
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
