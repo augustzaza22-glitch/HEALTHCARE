@@ -35,8 +35,37 @@ h1{font-size:26px;margin:0}
 <div class="wrap">
 <header>
   <div><h1>🩺 บันทึกความดันโลหิต</h1><div class="sub">จดค่าวัดแต่ละวัน พร้อมช่วงเวลาและหมายเหตุ</div></div>
-  <span class="badge" id="mode">กำลังโหลด…</span>
+  <button type="button" class="badge" id="mode">กำลังโหลด…</button>
 </header>
+<section class="card" id="acct" hidden>
+  <h2>☁ ซิงก์ข้อมูลกับบัญชี</h2>
+  <div id="a-out">
+    <p class="sub" style="margin:0 0 12px">เข้าสู่ระบบเพื่อเก็บข้อมูลไว้บนคลาวด์และดูได้จากหลายเครื่อง ข้อมูลยังจดและดูได้ตามปกติเมื่อไม่มีอินเทอร์เน็ต</p>
+    <form id="aform">
+      <div class="f"><label for="aem">อีเมล</label><input id="aem" type="email" inputmode="email" autocomplete="username" autocapitalize="off" placeholder="you@example.com"></div>
+      <div class="f" style="margin-top:10px"><label for="apw">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label><input id="apw" type="password" autocomplete="current-password"></div>
+      <div class="arow"><button class="btn" id="a-login" type="submit">เข้าสู่ระบบ</button><button class="btn sec" id="a-signup" type="button">สมัครใหม่</button></div>
+      <div class="err" id="amsg" role="status"></div>
+    </form>
+    <div class="orsep"><span>หรือ</span></div>
+    <button class="btn sec" id="a-guest" type="button" style="margin-top:0">👤 เข้าใช้แบบผู้เยี่ยมชม (Guest)</button>
+    <p class="sub" style="margin:10px 0 0">ไม่ต้องใช้อีเมล ข้อมูลซิงก์ขึ้นคลาวด์ได้ แต่ผูกกับเบราว์เซอร์เครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์หรือออกจากระบบ จะกลับเข้าข้อมูลบนคลาวด์ไม่ได้ (อัปเกรดเป็นบัญชีอีเมลทีหลังได้ โดยข้อมูลไม่หาย)</p>
+  </div>
+  <div id="a-in" hidden>
+    <p style="margin:0 0 4px">ล็อกอินเป็น <b id="a-email"></b></p>
+    <p class="sub" id="a-stat" role="status" style="margin:0 0 6px"></p>
+    <div id="a-guestbox" hidden>
+      <div class="gbox">👤 คุณกำลังใช้โหมดผู้เยี่ยมชม ข้อมูลผูกกับเบราว์เซอร์นี้ ควรอัปเกรดเป็นบัญชีอีเมลเพื่อให้กลับเข้าข้อมูลได้เสมอ</div>
+      <form id="upform" autocomplete="off">
+        <div class="f"><label for="uem">อีเมล</label><input id="uem" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@example.com"></div>
+        <div class="f" style="margin-top:10px"><label for="upw">ตั้งรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label><input id="upw" type="password" autocomplete="new-password"></div>
+        <button class="btn" id="up-btn" type="submit">อัปเกรดเป็นบัญชีอีเมล</button>
+        <div class="err" id="upmsg" role="status"></div>
+      </form>
+    </div>
+    <div class="arow"><button class="btn" id="a-sync" type="button">ซิงก์ตอนนี้</button><button class="btn sec" id="a-logout" type="button">ออกจากระบบ</button></div>
+  </div>
+</section>
 <style>
 .tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:16px}
 .tabs button{flex:1;font:inherit;font-weight:600;font-size:15px;border:0;background:none;color:var(--mute);padding:10px;border-radius:10px;cursor:pointer}
@@ -331,6 +360,16 @@ td,th{padding:10px 8px}
   #ref-extra tr.cur{background:var(--soft);border-radius:10px}
 }
 </style>
+<style>
+button.badge{font:inherit;font-size:13px;cursor:pointer;min-height:38px;padding:6px 14px;color:var(--ink);font-weight:600}
+.arow{display:flex;gap:10px}.arow .btn{margin-top:14px;flex:1}
+.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.6}
+#acct .err{min-height:22px}
+.orsep{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:14px 0}
+.orsep::before,.orsep::after{content:"";flex:1;height:1px;background:var(--line)}
+.gbox{padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px;margin-bottom:12px}
+</style>
 <script>
 const KEY='bp-records-v1',PKEY='bp-prefs-v1';
 const $=i=>document.getElementById(i);
@@ -399,17 +438,211 @@ function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catc
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(recs))}catch(e){}}
 function loadPrefs(){try{const p=JSON.parse(localStorage.getItem(PKEY)||'{}');if(['7','30','all'].includes(p.range))range=p.range;if(GL[p.gl])gl=p.gl}catch(e){}}
 function savePrefs(){try{localStorage.setItem(PKEY,JSON.stringify({range,gl}))}catch(e){}}
+/* ---------- Supabase sync (REST, no library; offline-first) ---------- */
+const SB_URL='https://ggbocvortqxvxpdyrmrp.supabase.co',SB_KEY='sb_publishable_xB3gWDtzgqkIH5BG1PAYWg_xo9iV6se',TBL='bp_records';
+const SKEY='bp-sb-session-v1',STKEY='bp-sb-state-v1';
+let sess=null,st={uid:null,up:[],del:[],synced:[]},syncing=false,again=false,syncErr='',lastSync='';
+const uniq=a=>[...new Set(a)];
+function loadSess(){try{sess=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){sess=null}}
+function saveSess(){try{sess?localStorage.setItem(SKEY,JSON.stringify(sess)):localStorage.removeItem(SKEY)}catch(e){}}
+function loadSt(){try{const x=JSON.parse(localStorage.getItem(STKEY)||'null');if(x)st={uid:null,up:[],del:[],synced:[],...x}}catch(e){}}
+function saveSt(){try{localStorage.setItem(STKEY,JSON.stringify(st))}catch(e){}}
+
+async function sbAuth(path,body,bearer){
+  const res=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...(bearer?{Authorization:'Bearer '+bearer}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok){const e=new Error(j.error_description||j.msg||j.message||('HTTP '+res.status));e.status=res.status;e.code=j.error_code||j.code||'';throw e}
+  return j;
+}
+function setSess(j){
+  sess={access_token:j.access_token,refresh_token:j.refresh_token,
+    expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),
+    uid:(j.user&&j.user.id)||(sess&&sess.uid),email:(j.user&&j.user.email)||(sess&&sess.email)||'',anon:j.user?!!j.user.is_anonymous:!!(sess&&sess.anon)};
+  saveSess();
+}
+async function token(){
+  if(!sess)throw new Error('no-session');
+  if(sess.expires_at-60>Date.now()/1000)return sess.access_token;
+  try{setSess(await sbAuth('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}))}
+  catch(e){if(e.status>=400&&e.status<500){sess=null;saveSess();renderAcct();updateBadge()}throw e}
+  return sess.access_token;
+}
+async function rest(method,qs,body,extra){
+  const t=await token();
+  const res=await fetch(SB_URL+'/rest/v1/'+TBL+qs,{method,headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(extra||{})},body:body?JSON.stringify(body):undefined});
+  if(!res.ok){const j=await res.json().catch(()=>({}));const e=new Error(j.message||('HTTP '+res.status));e.status=res.status;throw e}
+  if(res.status===204)return null;
+  return res.json().catch(()=>null);
+}
+function thErr(e){
+  const m=String((e&&e.message)||e),c=(e&&e.code)||'';
+  if(e instanceof TypeError||/Failed to fetch|NetworkError|Load failed/i.test(m))return 'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่';
+  if(c==='invalid_credentials'||/Invalid login/i.test(m))return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+  if(c==='email_not_confirmed'||/not confirmed/i.test(m))return 'ยังไม่ได้ยืนยันอีเมล กรุณากดลิงก์ในอีเมลก่อน';
+  if(c==='user_already_exists'||/already registered/i.test(m))return 'อีเมลนี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน';
+  if(c==='weak_password')return 'รหัสผ่านง่ายเกินไป ลองใช้ให้ยาวและคาดเดายากขึ้น';
+  if(/rate limit/i.test(m)||c==='over_email_send_rate_limit')return 'ส่งคำขอบ่อยเกินไป รอสักครู่แล้วลองใหม่';
+  if(/bp_records|schema cache|PGRST205/i.test(m))return 'ยังไม่ได้สร้างตาราง bp_records ใน Supabase (ต้องรัน SQL ก่อน)';
+  if(c==='anonymous_provider_disabled'||/Anonymous sign-ins are disabled/i.test(m))return 'โหมดผู้เยี่ยมชมยังไม่ได้เปิดใน Supabase (Authentication → Sign In / Providers → เปิด Allow anonymous sign-ins)';
+  if(c==='email_exists'||c==='identity_already_exists'||/already been registered|already exists/i.test(m))return 'อีเมลนี้มีบัญชีอยู่แล้ว ใช้อีเมลอื่น หรือออกจากโหมดผู้เยี่ยมชมแล้วเข้าสู่ระบบด้วยอีเมลนี้';
+  if(c==='same_password')return 'รหัสผ่านซ้ำกับของเดิม';
+  return m;
+}
+
+function addRecLocal(r){recs.push(r);saveLocal()}
 async function addRec(r){
-  if(backend.mode==='db'){await backend.db.doc(backend.base+'/'+r.id).set(r)}
-  else{recs.push(r);saveLocal();render()}
+  addRecLocal(r);st.up=uniq([...st.up,r.id]);saveSt();
+  render();updateBadge();syncNow();
 }
 async function delRec(id){
-  if(backend.mode==='db'){await backend.db.doc(backend.base+'/'+id).delete()}
-  else{recs=recs.filter(x=>x.id!==id);saveLocal();render()}
+  recs=recs.filter(x=>x.id!==id);saveLocal();
+  const neverSynced=!st.synced.includes(id);
+  st.up=st.up.filter(x=>x!==id);
+  if(!neverSynced)st.del=uniq([...st.del,id]);
+  saveSt();render();updateBadge();syncNow();
 }
+const COLS=['id','sys','dia','pul','date','time','period','memo','created'];
+const pick=r=>{const o={};COLS.forEach(k=>o[k]=r[k]===undefined?null:r[k]);return o};
+
+async function syncNow(){
+  if(!sess)return;
+  if(syncing){again=true;return}
+  if(!navigator.onLine){syncErr='';updateBadge();return}
+  syncing=true;syncErr='';updateBadge();
+  try{
+    if(sess&&sess.anon)await refreshUser().catch(()=>{});
+    // 1) deletes
+    if(st.del.length){
+      const dels=[...st.del];
+      for(let i=0;i<dels.length;i+=50)await rest('DELETE','?id=in.('+dels.slice(i,i+50).map(x=>'"'+x+'"').join(',')+')');
+      st.del=st.del.filter(x=>!dels.includes(x));st.synced=st.synced.filter(x=>!dels.includes(x));saveSt();
+    }
+    // 2) pull everything
+    let remote=[];
+    for(let off=0;;off+=1000){
+      const p=await rest('GET','?select='+COLS.join(',')+'&order=created.asc&limit=1000&offset='+off)||[];
+      remote=remote.concat(p);if(p.length<1000)break;
+    }
+    const rIds=new Set(remote.map(x=>x.id));
+    // 3) push local rows the server doesn't have (unless they were deleted elsewhere)
+    const toPush=recs.filter(r=>!rIds.has(r.id)&&!st.synced.includes(r.id));
+    for(let i=0;i<toPush.length;i+=200)
+      await rest('POST','?on_conflict=id',toPush.slice(i,i+200).map(pick),{Prefer:'resolution=merge-duplicates,return=minimal'});
+    const pushed=new Set(toPush.map(x=>x.id));
+    // 4) merge using the latest local state (user may have added rows meanwhile)
+    const have=new Set(recs.map(x=>x.id));
+    recs=recs.filter(r=>rIds.has(r.id)||pushed.has(r.id)||!st.synced.includes(r.id));
+    for(const r of remote)if(!have.has(r.id)&&!st.del.includes(r.id))recs.push({...r,memo:r.memo||'',period:r.period||periodOf(r.time||'12:00')});
+    st.synced=uniq([...st.synced.filter(x=>rIds.has(x)),...rIds,...pushed]);
+    st.up=st.up.filter(x=>!pushed.has(x)&&!rIds.has(x));
+    saveLocal();saveSt();
+    const n=new Date();lastSync=pad(n.getHours())+':'+pad(n.getMinutes());
+    render();
+  }catch(e){syncErr=thErr(e);console.error(e)}
+  finally{syncing=false;updateBadge();renderAcct();if(again){again=false;syncNow()}}
+}
+
+/* ---------- account UI ---------- */
+function updateBadge(){
+  const b=$('mode');
+  if(!sess){b.textContent='☁ เข้าสู่ระบบเพื่อซิงก์ข้อมูล';return}
+  const p=st.up.length+st.del.length;
+  b.textContent=syncing?'☁ กำลังซิงก์…':syncErr?'⚠ ซิงก์ไม่สำเร็จ (แตะเพื่อดู)':!navigator.onLine?'📴 ออฟไลน์'+(p?' · รอซิงก์ '+p:''):p?'☁ รอซิงก์ '+p+' รายการ':'☁ ซิงก์แล้ว'+(sess.anon?' · Guest':'');
+}
+function renderAcct(){
+  $('a-out').hidden=!!sess;$('a-in').hidden=!sess;
+  if(!sess)return;
+  $('a-email').textContent=sess.anon?'ผู้เยี่ยมชม (Guest)'+(sess.email?'':''):(sess.email||'');
+  $('a-guestbox').hidden=!sess.anon;
+  const p=st.up.length+st.del.length;
+  $('a-stat').textContent=syncErr?syncErr:syncing?'กำลังซิงก์…':(lastSync?'ซิงก์ล่าสุด '+lastSync+' น.':'ยังไม่ได้ซิงก์ในรอบนี้')+(p?' · รอส่ง '+p+' รายการ':'');
+  $('a-stat').style.color=syncErr?'var(--crit)':'';
+}
+function onLoggedIn(j){
+  const uid=j.user&&j.user.id;
+  if(st.uid&&uid&&st.uid!==uid){recs=[];saveLocal();st={uid,up:[],del:[],synced:[]}}
+  else st.uid=uid||st.uid;
+  setSess(j);saveSt();
+  $('apw').value='';$('amsg').textContent='';
+  renderAcct();updateBadge();render();syncNow();
+}
+async function doAuth(signup){
+  const email=$('aem').value.trim(),pw=$('apw').value,m=$('amsg'),btns=[$('a-login'),$('a-signup')];
+  m.style.color='var(--crit)';
+  if(!email||pw.length<6){m.textContent='กรอกอีเมลและรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)';return}
+  if(!navigator.onLine){m.textContent='ออฟไลน์อยู่ ต้องมีอินเทอร์เน็ตตอนเข้าสู่ระบบ';return}
+  btns.forEach(b=>b.disabled=true);m.style.color='var(--mute)';m.textContent='กำลังดำเนินการ…';
+  try{
+    const j=signup?await sbAuth('signup',{email,password:pw}):await sbAuth('token?grant_type=password',{email,password:pw});
+    if(!j.access_token){m.textContent='สมัครแล้ว กรุณากดลิงก์ยืนยันในอีเมล แล้วกลับมากด "เข้าสู่ระบบ"';return}
+    onLoggedIn(j);
+  }catch(e){m.style.color='var(--crit)';m.textContent=thErr(e)}
+  finally{btns.forEach(b=>b.disabled=false)}
+}
+async function doLogout(){
+  const p=st.up.length+st.del.length;
+  const wasAnon=!!(sess&&sess.anon);
+  const wipe=confirm((wasAnon?'⚠ โหมดผู้เยี่ยมชมที่ยังไม่ได้อัปเกรดเป็นบัญชีอีเมล ออกแล้วจะกลับเข้าข้อมูลบนคลาวด์ของโหมดนี้ไม่ได้อีก\n\n':'')+'ออกจากระบบแล้วลบข้อมูลที่เก็บในเครื่องนี้ด้วยไหม?\n\nตกลง = ลบข้อมูลในเครื่อง (ข้อมูลที่ซิงก์แล้วยังอยู่บน Supabase)'+(p?'\n⚠ มี '+p+' รายการที่ยังไม่ได้ซิงก์ และจะหายถ้าลบ':'')+'\nยกเลิก = เก็บข้อมูลไว้ในเครื่อง');
+  try{if(sess)await sbAuth('logout',null,sess.access_token)}catch(e){}
+  sess=null;saveSess();
+  if(wipe){recs=[];saveLocal();st={uid:null,up:[],del:[],synced:[]};saveSt()}
+  else if(wasAnon){st={uid:null,up:recs.map(r=>r.id),del:[],synced:[]};saveSt()} // keep data; it joins whichever account signs in next
+  lastSync='';syncErr='';renderAcct();updateBadge();render();$('acct').hidden=true;
+}
+async function sbUser(method,body){
+  const t=await token();
+  const res=await fetch(SB_URL+'/auth/v1/user',{method,headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok){const e=new Error(j.error_description||j.msg||j.message||('HTTP '+res.status));e.status=res.status;e.code=j.error_code||j.code||'';throw e}
+  return j;
+}
+async function refreshUser(){
+  const u=await sbUser('GET');
+  if(u&&sess){sess.anon=!!u.is_anonymous;sess.email=u.email||sess.email||'';saveSess();renderAcct();updateBadge()}
+}
+async function doGuest(){
+  const m=$('amsg'),btns=[$('a-login'),$('a-signup'),$('a-guest')];
+  m.style.color='var(--crit)';
+  if(!navigator.onLine){m.textContent='ออฟไลน์อยู่ ต้องมีอินเทอร์เน็ตตอนเริ่มโหมดผู้เยี่ยมชม';return}
+  btns.forEach(b=>b.disabled=true);m.style.color='var(--mute)';m.textContent='กำลังเริ่มโหมดผู้เยี่ยมชม…';
+  try{
+    const j=await sbAuth('signup',{data:{},gotrue_meta_security:{}});
+    if(!j.access_token)throw new Error('ไม่ได้รับ session จาก Supabase');
+    onLoggedIn(j);
+  }catch(e){m.style.color='var(--crit)';m.textContent=thErr(e)}
+  finally{btns.forEach(b=>b.disabled=false)}
+}
+async function doUpgrade(ev){
+  ev.preventDefault();
+  const email=$('uem').value.trim(),pw=$('upw').value,m=$('upmsg'),btn=$('up-btn');
+  m.style.color='var(--crit)';
+  if(!email||pw.length<6){m.textContent='กรอกอีเมลและรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)';return}
+  if(!navigator.onLine){m.textContent='ออฟไลน์อยู่ ต้องมีอินเทอร์เน็ต';return}
+  btn.disabled=true;m.style.color='var(--mute)';m.textContent='กำลังดำเนินการ…';
+  try{
+    const u=await sbUser('PUT',{email,password:pw});
+    $('upw').value='';
+    if(u.is_anonymous===false||(u.email&&!u.new_email)){sess.anon=false;sess.email=u.email||email;saveSess();renderAcct();updateBadge();m.textContent=''}
+    else{m.style.color='var(--mute)';m.textContent='ส่งอีเมลยืนยันไปที่ '+(u.new_email||email)+' แล้ว กดลิงก์ในอีเมลเพื่อเสร็จสิ้น (ระหว่างนี้ยังใช้โหมดผู้เยี่ยมชมต่อได้ และข้อมูลไม่หาย)'}
+  }catch(e){m.style.color='var(--crit)';m.textContent=thErr(e)}
+  finally{btn.disabled=false}
+}
+$('mode').addEventListener('click',()=>{$('acct').hidden=!$('acct').hidden;if(!$('acct').hidden)renderAcct()});
+$('aform').addEventListener('submit',e=>{e.preventDefault();doAuth(false)});
+$('a-signup').addEventListener('click',()=>doAuth(true));
+$('a-sync').addEventListener('click',()=>syncNow());
+$('a-guest').addEventListener('click',doGuest);
+$('upform').addEventListener('submit',doUpgrade);
+$('a-logout').addEventListener('click',doLogout);
+addEventListener('online',()=>{updateBadge();syncNow()});
+addEventListener('offline',updateBadge);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+
 async function initBackend(){
-  recs=loadLocal();render();
-  $('mode').textContent='💾 บันทึกในเบราว์เซอร์นี้ (ใช้งานออฟไลน์ได้)';
+  recs=loadLocal();loadSess();loadSt();
+  if(sess&&!st.uid){st.uid=sess.uid;saveSt()}
+  render();renderAcct();updateBadge();syncNow();
+  try{if(!sess&&!localStorage.getItem('bp-sync-seen-v1')){localStorage.setItem('bp-sync-seen-v1','1');$('acct').hidden=false}}catch(e){}
 }
 
 /* ---------- helpers ---------- */
