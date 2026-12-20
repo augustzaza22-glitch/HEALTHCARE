@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>บันทึกความดันโลหิต</title>
-<meta name="claude:search" content="แอปบันทึกและติดตามความดันโลหิตรายวัน กรอกค่าตัวบน ตัวล่าง ชีพจร พร้อมวันที่ ช่วงเวลา และหมายเหตุ มีแดชบอร์ดสรุปค่าเฉลี่ย กราฟแนวโน้ม สัดส่วนแต่ละระดับ และตารางเกณฑ์ความดันตามแนวทางสมาคมความดันโลหิตสูงแห่งประเทศไทยและ AHA/ACC ดาวน์โหลด CSV ได้ คล้ายสมุดบันทึกสุขภาพ blood pressure log">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -286,6 +285,15 @@ const thDate=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{weekday:'lon
 const thShort=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
 const thMid=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
 
+/* ---------- standalone file save ---------- */
+function saveFile(filename,data,mime){
+  const blob=data instanceof Blob?data:new Blob([data],{type:mime||'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=filename;a.style.display='none';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
 /* ---------- storage ---------- */
 function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(recs))}catch(e){}}
@@ -301,16 +309,7 @@ async function delRec(id){
 }
 async function initBackend(){
   recs=loadLocal();render();
-  try{
-    const [user,db]=await Promise.all([claude.use('user'),claude.use('db')]);
-    if(!user||!db){$('mode').textContent='บันทึกในเบราว์เซอร์นี้';return}
-    const uid=await user.id();
-    backend={mode:'db',db,base:'data/users/'+uid};
-    $('mode').textContent='🔒 บันทึกส่วนตัวในบัญชีของคุณ';
-    db.collection(backend.base).onSnapshot(snap=>{
-      recs=snap.docs.map(d=>({...d.data(),id:d.id}));render();
-    });
-  }catch(e){$('mode').textContent='บันทึกในเบราว์เซอร์นี้'}
+  $('mode').textContent='💾 บันทึกในเบราว์เซอร์นี้ (ใช้งานออฟไลน์ได้)';
 }
 
 /* ---------- helpers ---------- */
@@ -513,8 +512,8 @@ $('csv').addEventListener('click',async()=>{
   const rows=[['วันที่','เวลา','ช่วงวัน','ตัวบน','ตัวล่าง','ชีพจร','ระดับ ('+GL[gl].name+')','หมายเหตุ']];
   asc(recs).forEach(r=>rows.push([r.date,r.time,r.period,r.sys,r.dia,r.pul,classify(r).n,r.memo]));
   const text='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n');
-  try{const dl=await claude.use('downloads');if(!dl)throw 0;await dl.save({filename:'blood-pressure.csv',data:text})}
-  catch(e){const m=e&&e.code==='declined'?'ยกเลิกการดาวน์โหลด':'บันทึกไฟล์ไม่สำเร็จ (รหัส: '+((e&&e.code)||'no-downloads')+')';$('xmsg').textContent=m;$('xmsg2').textContent=m}
+  try{saveFile('blood-pressure-'+ymd(new Date())+'.csv',text,'text/csv;charset=utf-8');$('xmsg2').textContent='ดาวน์โหลด CSV แล้ว'}
+  catch(e){const m='บันทึกไฟล์ไม่สำเร็จ';$('xmsg').textContent=m;$('xmsg2').textContent=m}
 });
 
 
@@ -605,7 +604,6 @@ async function exportXlsx(){
   if(!data.length){say('ไม่มีข้อมูลในช่วงที่เลือก ลองเลือก "ทั้งหมด"');return}
   btns.forEach(b=>b.disabled=true);say('กำลังสร้างไฟล์ Excel…');
   try{
-    const dlp=claude.use('downloads');
     const n=data.length,last=n+1;
     const HDR={font:2,fill:2,border:1,h:'center',v:'center',wrap:1},HDRL={...HDR,h:'left'};
     const CELL={border:1,v:'top',wrap:1},CEN={...CELL,h:'center'},LBL={...CELL,font:1};
@@ -683,14 +681,10 @@ async function exportXlsx(){
     ca([{v:'ชีพจรขณะพัก: เร็ว',s:CELL},{v:'> 100 ครั้ง/นาที',s:CEN},{s:CELL}]);
 
     const blob=buildXlsx([sm,rec,day,cr],1);
-    const dl=await dlp;
-    if(!dl){say('มุมมองนี้ไม่อนุญาตให้บันทึกไฟล์ ลองเปิดอาร์ติแฟกต์นี้จากลิงก์ใน claude.ai โดยตรง (แท็บเบราว์เซอร์ใหม่)');return}
-    await dl.save({filename:`blood-pressure-${ymd(new Date())}.xlsx`,data:blob});
+    saveFile(`blood-pressure-${ymd(new Date())}.xlsx`,blob);
     say(`สร้างไฟล์แล้ว (${n} บันทึก)`);
   }catch(e){
-    const code=e&&e.code;
-    if(code==='declined'){say('ยกเลิกการดาวน์โหลด')}
-    else{say('บันทึกไฟล์ไม่สำเร็จ (รหัส: '+(code||(e&&e.message)||'unknown')+') ลองเปิดอาร์ติแฟกต์นี้จากลิงก์ใน claude.ai โดยตรง (แท็บเบราว์เซอร์ใหม่)')}
+    say('บันทึกไฟล์ไม่สำเร็จ (รหัส: '+((e&&e.message)||'unknown')+')');
     console.error(e);
   }finally{btns.forEach(b=>b.disabled=false)}
 }
@@ -699,6 +693,5 @@ $('xl2').addEventListener('click',exportXlsx);
 
 loadPrefs();syncCtl();resetWhen();initBackend();showTab(location.hash.slice(1));
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
