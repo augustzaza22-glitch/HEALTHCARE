@@ -2,7 +2,8 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#257de0">
 <title>บันทึกความดันโลหิต</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,8 +43,8 @@ h1{font-size:26px;margin:0}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 </style>
 <div class="tabs" role="tablist">
-  <button type="button" role="tab" data-t="record" aria-selected="true">📝 บันทึกข้อมูล</button>
-  <button type="button" role="tab" data-t="dashboard" aria-selected="false">📊 แดชบอร์ด</button>
+  <button type="button" role="tab" data-t="record" aria-selected="true">📝 จดค่า</button>
+  <button type="button" role="tab" data-t="dashboard" aria-selected="false">📊 สรุปผล</button>
 </div>
 
 <style>
@@ -64,9 +65,9 @@ h1{font-size:26px;margin:0}
 <form class="card" id="form" autocomplete="off">
   <h2>เพิ่มบันทึกใหม่</h2>
   <div class="vals big">
-    <div class="f"><label for="sys"><i class="dot" style="background:var(--s1)"></i>ตัวบน (SYS)</label><input id="sys" type="number" inputmode="decimal" step="any" placeholder="120"><span class="u">mmHg</span></div>
-    <div class="f"><label for="dia"><i class="dot" style="background:var(--s2)"></i>ตัวล่าง (DIA)</label><input id="dia" type="number" inputmode="decimal" step="any" placeholder="80"><span class="u">mmHg</span></div>
-    <div class="f"><label for="pul"><i class="dot" style="background:var(--s3)"></i>ชีพจร (PULSE)</label><input id="pul" type="number" inputmode="decimal" step="any" placeholder="72"><span class="u">ครั้ง/นาที</span></div>
+    <div class="f"><label for="sys"><i class="dot" style="background:var(--s1)"></i>ตัวบน SYS</label><input id="sys" type="number" inputmode="decimal" step="any" placeholder="120"><span class="u">mmHg</span></div>
+    <div class="f"><label for="dia"><i class="dot" style="background:var(--s2)"></i>ตัวล่าง DIA</label><input id="dia" type="number" inputmode="decimal" step="any" placeholder="80"><span class="u">mmHg</span></div>
+    <div class="f"><label for="pul"><i class="dot" style="background:var(--s3)"></i>ชีพจร</label><input id="pul" type="number" inputmode="decimal" step="any" placeholder="72"><span class="u">ครั้ง/นาที</span></div>
   </div>
   <div class="row">
     <div class="f"><label for="date">วันที่</label><input id="date" type="date"></div>
@@ -98,7 +99,8 @@ h1{font-size:26px;margin:0}
 .disc{font-size:12px;color:var(--mute);margin-top:14px}
 </style>
 <section class="card">
-  <div class="head2"><h2>ประวัติการวัด</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="sub" id="xmsg2" role="status"></span><button class="lnk" id="xl2" type="button">⬇ Excel</button><button class="lnk" id="csv" type="button">CSV</button></div></div>
+  <div class="head2"><h2>ประวัติการวัด</h2><div class="acts"><button class="lnk" id="xl2" type="button">⬇ Excel</button><button class="lnk" id="csv" type="button">CSV</button></div></div>
+  <div class="sub stat" id="xmsg2" role="status"></div>
   <div id="list"></div>
   <p class="disc">หน้านี้ช่วยบันทึกและจัดระดับตามเกณฑ์เพื่อประกอบการติดตามเท่านั้น ไม่ใช่การวินิจฉัยโรค การวินิจฉัยและการรักษาต้องให้แพทย์ประเมินจากการวัดซ้ำหลายครั้ง</p>
 </section>
@@ -231,6 +233,104 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
 </div>
 
+<style>
+/* ===== mobile-first refinements ===== */
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{touch-action:manipulation}
+.f input,.f select,.f textarea{font-size:16px;min-height:48px}
+.f textarea{min-height:64px}
+.btn{min-height:54px;font-size:18px;border-radius:14px}
+.lnk{min-height:40px;padding:8px 14px}
+.pills button{min-height:38px;padding:6px 16px}
+.gsel{min-height:44px;font-size:15px}
+.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.big input{min-height:64px;font-size:30px}
+.big .f label{font-size:14px;font-weight:600}
+.item{padding:14px 12px}
+.del{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.nums .chip{display:inline-flex;margin:6px 0 0 0}
+.nums small{display:inline-block}
+.hero .bpn{font-size:48px}
+td,th{padding:10px 8px}
+@media(max-width:560px){
+  body{font-size:17px}
+  .wrap{padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+  header{margin-bottom:10px;align-items:flex-start}
+  h1{font-size:22px}
+  .sub{font-size:13px}
+  .card{padding:16px 14px;border-radius:18px;margin-bottom:14px}
+  .card h2{font-size:19px}
+  /* bottom tab bar */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.12);gap:8px}
+  .tabs button{min-height:52px;font-size:16px;border-radius:14px;background:var(--soft)}
+  .tabs button[aria-selected=true]{background:var(--s1);color:#fff;box-shadow:none}
+  /* form */
+  .vals{gap:8px}
+  .big input{font-size:28px;padding:10px 2px}
+  .row{grid-template-columns:1fr 1fr;gap:10px}
+  .row .f:first-child{grid-column:span 2}
+  .row .f:last-child{grid-column:auto}
+  /* history */
+  .head2{flex-direction:column;align-items:stretch;gap:10px}
+  .head2>div{justify-content:space-between}
+  .item{grid-template-columns:1fr auto;gap:6px 10px}
+  .item .when{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;text-align:left;font-size:14px}
+  .item .when b{display:inline;font-size:16px}
+  .nums{font-size:26px}
+  .nums small{display:block;margin:2px 0 0;font-size:14px}
+  .nums .chip{font-size:13px;padding:3px 10px 3px 8px;margin-top:6px}
+  .m{font-size:15px}
+  /* dashboard */
+  .filters{flex-direction:column;align-items:stretch}
+  .pills{display:flex}.pills button{flex:1}
+  .gsel{width:100%}
+  .hero{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}
+  .hero .bpn{font-size:46px}
+  .kpis{gap:8px}
+  .kpi{padding:14px 12px}
+  .kpi b{font-size:26px}
+  .kpi span{font-size:13px}
+  .legend{font-size:14px;gap:6px 14px}
+  .dist{height:26px}
+  .dl{font-size:15px;gap:8px}
+  .alert{font-size:15px}
+  .xp{grid-template-columns:1fr}
+  .xp .wide{grid-column:auto}
+  /* tables: keep readable */
+  table{font-size:15px}
+  .tip{font-size:14px;min-width:160px}
+}
+@media(max-width:360px){.big input{font-size:24px}.hero .bpn{font-size:40px}}
+
+
+.head2{flex-wrap:nowrap}
+.head2 h2{white-space:nowrap}
+.acts{display:flex;gap:8px;align-items:center}
+.stat{min-height:0;margin:0 0 4px}
+.stat:empty{display:none}
+@media(max-width:560px){.head2 .acts{width:100%}.head2 .acts .lnk{flex:1}}
+/* fixes: reference tables + form labels */
+.ref td:first-child{white-space:normal}
+.ref td:nth-child(2){white-space:nowrap}
+#ref-body td:nth-child(3){white-space:nowrap}
+#ref-extra td:nth-child(3){white-space:normal}
+.vals{align-items:start}
+.big .f label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){
+  .ref td,.ref th{font-size:14px;padding:10px 6px}
+  .ref .nm{align-items:flex-start}
+  .ref .nm .dot{margin-top:7px}
+  .big .f label{font-size:13px}
+  .ref .nm{flex-wrap:wrap}
+  .ref .you{flex-basis:100%;margin:2px 0 0 16px}
+  #ref-extra,#ref-extra tbody{display:block;width:100%}
+  #ref-extra tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  #ref-extra td{display:block;border:0;padding:2px 6px;white-space:normal!important}
+  #ref-extra td:nth-child(2){font-weight:600;margin-left:16px}
+  #ref-extra td:nth-child(3){color:var(--mute);font-size:13px;margin-left:16px;min-width:0}
+  #ref-extra tr.cur{background:var(--soft);border-radius:10px}
+}
+</style>
 <script>
 const KEY='bp-records-v1',PKEY='bp-prefs-v1';
 const $=i=>document.getElementById(i);
@@ -326,7 +426,8 @@ function inRange(r){
 /* ---------- line chart with hover ---------- */
 function lineChart(host,pts,o){
   const svg=host.querySelector('svg'),tip=host.querySelector('.tip');svg.textContent='';
-  const NS='http://www.w3.org/2000/svg',W=640,H=o.h,L=38,R=14,T=12,B=28;
+  const NS='http://www.w3.org/2000/svg',W=Math.max(300,Math.min(640,host.clientWidth||640)),H=o.h,L=34,R=10,T=12,B=28;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
   const mk=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
   const vals=pts.flatMap(r=>o.series.map(s=>r[s.k])).concat((o.refs||[]).map(f=>f.v));
   let lo=Math.min(...vals,o.band?o.band[0]:Infinity)-4,hi=Math.max(...vals,o.band?o.band[1]:-Infinity)+4;
@@ -343,7 +444,7 @@ function lineChart(host,pts,o){
     mk('line',{x1:L,x2:W-R,y1:y(f.v),y2:y(f.v),stroke:f.c,'stroke-width':1.5,'stroke-dasharray':'5 4'});
     mk('text',{x:W-R-2,y:y(f.v)-4,'text-anchor':'end','font-size':11,fill:'var(--mute)'},f.t);
   }
-  const labelStep=Math.ceil(pts.length/7);
+  const labelStep=Math.ceil(pts.length/(W<420?4:7));
   pts.forEach((r,i)=>{if(i%labelStep===0||i===pts.length-1)mk('text',{x:x(i),y:H-9,'text-anchor':'middle','font-size':11,fill:'var(--mute)'},thShort(r.date))});
   for(const s of o.series){
     if(pts.length>1)mk('polyline',{points:pts.map((r,i)=>x(i)+','+y(r[s.k])).join(' '),fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
@@ -412,7 +513,7 @@ function renderDash(all,rs){
   if(!rs.length){bp.hidden=pl.hidden=true;$('dist').textContent='';$('dl').textContent='';$('pt').textContent='';$('dist-n').textContent='';return}
   bp.hidden=pl.hidden=false;
   const cp=rs.slice(-60);
-  lineChart(bp,cp,{h:240,series:[{k:'sys',c:'var(--s1)'},{k:'dia',c:'var(--s2)'}],
+  lineChart(bp,cp,{h:Math.round(Math.max(210,Math.min(260,(bp.clientWidth||640)*.62))),series:[{k:'sys',c:'var(--s1)'},{k:'dia',c:'var(--s2)'}],
     refs:[{v:140,c:'var(--s1)',t:'ตัวบน 140'},{v:90,c:'var(--s2)',t:'ตัวล่าง 90'}],
     tip:(r,tip)=>{tipRows(r,tip,[['var(--s1)','ตัวบน',r.sys],['var(--s2)','ตัวล่าง',r.dia],['var(--s3)','ชีพจร',r.pul]]);
       const k=classify(r);tip.appendChild(chip(k,true));if(r.memo)tip.appendChild(el('div','tm','📝 '+r.memo))}});
@@ -517,6 +618,8 @@ $('csv').addEventListener('click',async()=>{
 });
 
 
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!$('tab-dash').hidden)render()},150)});
+
 /* ---------- tabs ---------- */
 function showTab(t){
   if(t!=='dashboard')t='record';
@@ -524,6 +627,7 @@ function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
   if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
   if(t==='dashboard')render();
+  scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
